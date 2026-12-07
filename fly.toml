@@ -1,0 +1,28 @@
+# fly.toml app configuration file generated for calendra-rust on 2026-12-07T16:13:10+07:00
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'calendra'
+primary_region = 'sin'
+
+[build]
+[env]
+  APP_DEBUG = 'false'
+  APP_ENV = 'production'
+  CACHE_STORE = 'database'
+  QUEUE_CONNECTION = 'database'
+  SERVER_HOST = '0.0.0.0'
+  SERVER_PORT = '8010'
+  SESSION_DRIVER = 'database'
+
+[http_service]
+  internal_port = 8010
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = 'shared-cpu-1x'
+  memory = '256mb'

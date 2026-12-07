@@ -3,6 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { DeleteButton } from '../../components/DeleteButton';
 import { SubscribeForm } from '../../components/SubscribeForm';
 import { AppLayout } from '../../layouts/AppLayout';
+import { appleCalendarLink } from '../../lib/calendar-links';
 import type { Auth, Calendar } from '../../types/models';
 
 export default function Show({ calendar }: { calendar: Calendar }) {
@@ -20,6 +21,12 @@ export default function Show({ calendar }: { calendar: Calendar }) {
             {calendar.description && <p className="mb-5 text-sm text-ink-soft">{calendar.description}</p>}
 
             <div className="mb-6 flex flex-wrap items-center gap-3">
+                <a
+                    href={appleCalendarLink(`${window.location.origin}/calendars/${calendar.slug}/ics`)}
+                    className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold hover:bg-surface-2"
+                >
+                    Subscribe in Apple Calendar
+                </a>
                 <a
                     href={`/calendars/${calendar.slug}/ics`}
                     className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:brightness-95"

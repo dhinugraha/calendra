@@ -14,8 +14,8 @@ Built as a [Laravel for Rust](https://laravel.com/rust) application: Axum + Toki
 
 ## Features
 
-- **Add to calendar** — one-click links for Google/Outlook/Office 365/Yahoo, plus `.ics` download, for both single events and whole calendars.
-- **RSVP** — public RSVP form per event (yes/maybe/no + guest count + note); the organizer sees live tallies and responses. RSVP submissions are rate-limited to curb abuse.
+- **Add to calendar** — one-click links for Google/Outlook/Office 365/Yahoo/Apple Calendar, plus `.ics` download, for both single events and whole calendars.
+- **RSVP** — public RSVP form per event (yes/maybe/no + guest count + note); the organizer sees live tallies and responses. RSVP submissions are rate-limited, and can optionally require a captcha (see "RSVP anti-bot" below).
 - **Subscription calendars** — group multiple events into a calendar, let visitors subscribe by email or download a combined `.ics`. Subscriptions are rate-limited too.
 - **Recurring events** — a recurrence builder produces a proper `RRULE`, carried into Google Calendar links and `.ics` files.
 - **Share with QR code** — every event and calendar has a one-click share popover with a QR code and copyable URL, from the "My events"/"My calendars" lists.
@@ -75,6 +75,39 @@ Built as a [Laravel for Rust](https://laravel.com/rust) application: Axum + Toki
    ```
 
    This starts the Rust server, the queue worker, and Vite together with auto-reload, at `http://localhost:8010`.
+
+### Environment variables at a glance
+
+`.env.example` is annotated section by section. The short version: only a handful of
+variables actually affect Calendra —
+
+- **Used by the app**: `APP_URL`, `DATABASE_URL`, `OIDC_*`, `CAPTCHA_*`, and in
+  production `APP_KEY`/`APP_ENV`/`APP_DEBUG`.
+- **Framework scaffold, not wired to anything**: `REDIS_*`/`REVERB_*` (no realtime
+  feature), `SMS_*`/`TELNYX_*`/`SLACK_*`/`AWS_*`/`SQS_*` (no SMS, Slack, or S3 usage).
+  Leave them blank — nothing reads them.
+- **Present but half-used**: `MAIL_MAILER=log` is fine as-is; Calendra stores
+  subscriber emails but doesn't send mail yet (see "Known limitations").
+
+### RSVP anti-bot (optional)
+
+RSVP submissions are always rate-limited (10/minute per IP). On top of that, you can require a
+captcha before a submission is accepted, configured entirely through `.env` — no code changes:
+
+```ini
+# "off" (default), "turnstile" (Cloudflare), or "recaptcha" (Google)
+CAPTCHA_DRIVER=off
+CAPTCHA_SITE_KEY=
+CAPTCHA_SECRET_KEY=
+```
+
+Pick a provider, register your domain there, and paste in the site/secret key pair:
+
+- **Turnstile** (recommended — no cookie-based tracking, usually frictionless for real visitors): [Cloudflare dashboard → Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile).
+- **reCAPTCHA**: [Google reCAPTCHA admin console](https://www.google.com/recaptcha/admin) — when creating the site, the type **must** be **reCAPTCHA v2 "I'm not a robot" Checkbox**. Not v3, not v2 Invisible: those are score-based, have no visible widget, and need a different client-side API (`grecaptcha.execute()` instead of `grecaptcha.render()`) and a different server-side check (a `score` threshold instead of a plain `success` flag) that this integration doesn't implement. Using a v3/Invisible key here renders the checkbox widget but shows "**ERROR for site owner: Invalid key type**" inside it — if you see that, the site was registered as the wrong type; create a new one as v2 Checkbox instead.
+
+With `CAPTCHA_DRIVER=off`, no widget is rendered and no token is required — this is the default so
+local development and the test suite need no captcha account.
 
 ### Trying it without a real identity provider
 

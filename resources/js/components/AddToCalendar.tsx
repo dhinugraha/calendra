@@ -1,4 +1,4 @@
-import { googleCalendarLink, outlookLink, yahooCalendarLink } from '../lib/calendar-links';
+import { appleCalendarLink, googleCalendarLink, outlookLink, yahooCalendarLink } from '../lib/calendar-links';
 
 interface LinkEvent {
     title: string;
@@ -44,6 +44,12 @@ export function AddToCalendar({ event, icsHref }: { event: LinkEvent; icsHref: s
                 className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium hover:bg-surface-2"
             >
                 Yahoo Calendar
+            </a>
+            <a
+                href={appleCalendarLink(`${window.location.origin}${icsHref}`)}
+                className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium hover:bg-surface-2"
+            >
+                Apple Calendar
             </a>
             <a
                 href={icsHref}

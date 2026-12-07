@@ -1,0 +1,11 @@
+target/
+node_modules/
+.git/
+.playwright-mcp/
+legacy-artifact/
+storage/app/*
+storage/logs/*
+!storage/app/.gitignore
+!storage/logs/.gitignore
+.env
+public/build/

@@ -8,6 +8,11 @@ export interface Auth {
     user: User | null;
 }
 
+export interface CaptchaConfig {
+    driver: 'off' | 'turnstile' | 'recaptcha';
+    site_key: string | null;
+}
+
 export type RsvpStatus = 'yes' | 'maybe' | 'no';
 
 export interface Rsvp {

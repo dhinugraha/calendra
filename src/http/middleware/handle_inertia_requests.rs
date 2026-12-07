@@ -1,6 +1,7 @@
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 
+use crate::config::services::CaptchaConfig;
 use crate::models::User;
 
 pub struct HandleInertiaRequests;
@@ -8,11 +9,17 @@ pub struct HandleInertiaRequests;
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
         let user = request.user::<User>().await?;
+        let config = laravel::config();
+        let captcha = config.section::<CaptchaConfig>();
 
         Ok(props! {
             name => laravel::config().app.name.clone(),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
             auth => props! { user },
+            captcha => props! {
+                driver => captcha.driver(),
+                site_key => captcha.site_key.clone(),
+            },
         })
     }
 

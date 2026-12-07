@@ -1,13 +1,19 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
+import { Captcha } from './Captcha';
+import type { CaptchaConfig } from '../types/models';
+
 export function RsvpForm({ eventId }: { eventId: string }) {
+    const { captcha } = usePage<{ captcha: CaptchaConfig }>().props;
+
     const form = useForm({
         name: '',
         email: '',
         status: 'yes' as 'yes' | 'maybe' | 'no',
         guests: 0,
         note: '',
+        captcha_token: null as string | null,
     });
 
     function submit(e: FormEvent) {
@@ -79,9 +85,12 @@ export function RsvpForm({ eventId }: { eventId: string }) {
                 />
             </div>
 
+            <Captcha config={captcha} onToken={(token) => form.setData('captcha_token', token)} />
+            {form.errors.captcha_token && <p className="text-xs text-danger">{form.errors.captcha_token}</p>}
+
             <button
                 type="submit"
-                disabled={form.processing}
+                disabled={form.processing || (captcha.driver !== 'off' && !form.data.captcha_token)}
                 className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink disabled:opacity-60"
             >
                 Send RSVP

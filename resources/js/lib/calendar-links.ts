@@ -122,6 +122,16 @@ export function outlookLink(event: LinkEvent, variant: 'live' | 'office365' = 'l
     return `${host}/calendar/0/deeplink/compose?${params.toString()}`;
 }
 
+/**
+ * Apple Calendar (macOS/iOS) has no URL-template API like Google/Outlook/Yahoo — it opens
+ * whatever `.ics` file a link points to. Swapping `https://` for `webcal://` makes Calendar.app
+ * open directly instead of triggering a browser file download, which is the usual trick (also
+ * used by Eventbrite, Meetup, etc.) for an "Add to Apple Calendar" button.
+ */
+export function appleCalendarLink(icsUrl: string): string {
+    return icsUrl.replace(/^https?:\/\//, 'webcal://');
+}
+
 export function yahooCalendarLink(event: LinkEvent): string {
     const start = new Date(event.startAt);
     const end = event.endAt ? new Date(event.endAt) : new Date(start.getTime() + 60 * 60 * 1000);
