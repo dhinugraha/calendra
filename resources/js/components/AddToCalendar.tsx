@@ -11,6 +11,11 @@ interface LinkEvent {
 }
 
 export function AddToCalendar({ event, icsHref }: { event: LinkEvent; icsHref: string }) {
+    // `icsHref` may be a same-origin path (`/events/x/ics`) or, from AddFromIcs, an already-
+    // absolute external URL — `new URL` with a base resolves either correctly, unlike string
+    // concatenation.
+    const absoluteIcsUrl = new URL(icsHref, window.location.origin).href;
+
     return (
         <div className="flex flex-wrap gap-2">
             <a
@@ -46,7 +51,7 @@ export function AddToCalendar({ event, icsHref }: { event: LinkEvent; icsHref: s
                 Yahoo
             </a>
             <a
-                href={appleCalendarLink(`${window.location.origin}${icsHref}`)}
+                href={appleCalendarLink(absoluteIcsUrl)}
                 className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium hover:bg-surface-2"
             >
                 Apple

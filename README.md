@@ -20,6 +20,7 @@ Built as a [Laravel for Rust](https://laravel.com/rust) application: Axum + Toki
 - **Recurring events** — a recurrence builder produces a proper `RRULE`, carried into Google Calendar links and `.ics` files.
 - **Share with QR code** — every event and calendar has a one-click share popover with a QR code and copyable URL, from the "My events"/"My calendars" lists.
 - **Unguessable public URLs** — events and calendars are addressed by a random slug (not a sequential numeric ID), so nobody can enumerate or guess other people's content.
+- **Add any `.ics` link, no account needed** — `calendra.example/?add=example.com/event.ics` fetches and parses that file entirely client-side and shows add-to-calendar buttons for it, no Calendra event/account/database row involved. Requires the file's host to allow cross-origin reads (`Access-Control-Allow-Origin`); hosts that don't send it can't be read this way, and the page says so instead of failing silently.
 - **OIDC login** — sign in through any standards-compliant identity provider (Keycloak, Auth0, Okta, Entra ID, Authentik, ...). No built-in email/password login for regular users.
 - **Engagement dashboard** — views, RSVP tallies, and subscriber counts for everything you own, with edit/delete.
 - **Super admin area** — a separate password-based `/admin/login`, aggregate platform statistics, and the ability to suspend or delete users/events/calendars. Suspending a user or admin kills their existing session immediately, not just on their next login. Fully independent from the OIDC login used by regular users.
