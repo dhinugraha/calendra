@@ -1,6 +1,8 @@
 import { Form, Link } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 
+import ThemeToggle from '../components/ThemeToggle';
+
 export function AdminLayout({ children }: PropsWithChildren) {
     return (
         <div className="flex min-h-screen bg-bg font-sans text-ink">
@@ -17,7 +19,8 @@ export function AdminLayout({ children }: PropsWithChildren) {
                     <NavLink href="/admin/calendars">Calendars</NavLink>
                 </nav>
 
-                <div className="mt-auto px-1 text-sm">
+                <div className="mt-auto space-y-3 px-1 text-sm">
+                    <ThemeToggle className="h-9 w-9" />
                     <Form action="/admin/logout" method="post">
                         {({ processing }) => (
                             <button

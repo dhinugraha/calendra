@@ -30,8 +30,24 @@
         color-scheme: light;
     }
 
+    html.dark {
+        color-scheme: dark;
+
+        --color-bg: #0d1324;
+        --color-surface: #1b2440;
+        --color-surface-2: #212c4e;
+        --color-ink: #f3f6ff;
+        --color-ink-soft: #aab6d6;
+        --color-accent-ink: #10172a;
+        --color-line: #2a3458;
+        --color-danger: #ff6b63;
+        --color-warn: #f0a93e;
+        --color-good: #3dcd79;
+    }
+
     body {
         background: var(--color-bg);
         color: var(--color-ink);
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
 }

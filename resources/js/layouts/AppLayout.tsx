@@ -2,6 +2,7 @@ import { Form, Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 
 import type { Auth } from '../types/models';
+import ThemeToggle from '../components/ThemeToggle';
 
 export function AppLayout({ children }: PropsWithChildren) {
     const { auth, status } = usePage<{ auth: Auth; status: string | null }>().props;
@@ -21,6 +22,7 @@ export function AppLayout({ children }: PropsWithChildren) {
                 </nav>
 
                 <div className="mt-auto space-y-3 px-1 text-sm text-ink-soft">
+                    <ThemeToggle className="h-9 w-9" />
                     {auth.user && (
                         <>
                             <p className="truncate">{auth.user.email}</p>

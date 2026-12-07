@@ -7,7 +7,7 @@ export default function Welcome() {
     const { auth } = usePage<{ auth: Auth }>().props;
 
     return (
-        <div className="min-h-screen bg-bg font-sans text-ink transition-colors dark:bg-ink dark:text-white">
+        <div className="min-h-screen bg-bg font-sans text-ink">
             <Head title="Calendra" />
 
             <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
@@ -44,7 +44,7 @@ export default function Welcome() {
                         <span className="text-accent">Skip the back-and-forth.</span>
                     </h1>
 
-                    <p className="mt-6 max-w-md text-base text-ink-soft dark:text-white/70">
+                    <p className="mt-6 max-w-md text-base text-ink-soft">
                         Add-to-calendar links, RSVP tracking, subscription calendars, and recurring
                         events — in one shareable page.
                     </p>
@@ -59,18 +59,18 @@ export default function Welcome() {
                     )}
                 </div>
 
-                <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm dark:border-white/10 dark:bg-white/5">
-                    <span className="inline-block rounded-full bg-accent/20 px-3 py-1 text-xs font-semibold text-accent-ink dark:text-accent">
+                <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+                    <span className="inline-block rounded-full bg-accent/20 px-3 py-1 text-xs font-semibold text-accent-ink">
                         Product Launch Party
                     </span>
                     <h2 className="mt-4 text-lg font-semibold">Thu, Jan 1 · 10:00 AM UTC</h2>
-                    <p className="mt-1 text-sm text-ink-soft dark:text-white/60">North Rosario Hillport</p>
+                    <p className="mt-1 text-sm text-ink-soft">North Rosario Hillport</p>
 
-                    <div className="mt-6 space-y-2 border-t border-line pt-6 dark:border-white/10">
+                    <div className="mt-6 space-y-2 border-t border-line pt-6">
                         {['Add to Google Calendar', 'Add to Outlook', 'Add to Office 365', 'Download .ics'].map((label) => (
                             <div
                                 key={label}
-                                className="rounded-lg border border-line bg-bg px-4 py-2.5 font-mono text-sm text-ink-soft dark:border-white/10 dark:bg-ink/60 dark:text-white/70"
+                                className="rounded-lg border border-line bg-bg px-4 py-2.5 font-mono text-sm text-ink-soft"
                             >
                                 {label}
                             </div>
