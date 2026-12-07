@@ -7,6 +7,29 @@ pub struct Sentry {
 }
 
 #[derive(Debug, Clone, Section)]
+pub struct TrustedProxiesConfig {
+    /// Comma-separated IPs/networks (e.g. "10.0.0.0/8"), or "*" to trust whatever connects to the
+    /// app. Empty (the default) trusts no proxy, so `X-Forwarded-*` headers are stripped — correct
+    /// for a bare server with no reverse proxy in front of it. Set this only on a host where
+    /// something you control (Fly's edge, nginx, a load balancer) sits between the internet and
+    /// this app; otherwise a client can forge its own IP and bypass IP-based rate limiting.
+    #[env("TRUSTED_PROXIES")]
+    pub trusted_proxies: Option<String>,
+}
+
+impl TrustedProxiesConfig {
+    pub fn list(&self) -> Vec<&str> {
+        self.trusted_proxies
+            .as_deref()
+            .unwrap_or("")
+            .split(',')
+            .map(str::trim)
+            .filter(|proxy| !proxy.is_empty())
+            .collect()
+    }
+}
+
+#[derive(Debug, Clone, Section)]
 pub struct OidcConfig {
     #[env("OIDC_AUTHORIZE_URL", required)]
     pub authorize_url: String,
