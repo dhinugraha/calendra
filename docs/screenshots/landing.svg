@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560">
+  <defs>
+    <style>
+      .mono { font-family: 'Courier New', monospace; }
+      .sans { font-family: Arial, Helvetica, sans-serif; }
+    </style>
+  </defs>
+  <rect width="960" height="560" fill="#10172a"/>
+  <!-- browser chrome -->
+  <rect x="0" y="0" width="960" height="40" fill="#1b2440"/>
+  <circle cx="22" cy="20" r="6" fill="#ff5f57"/>
+  <circle cx="44" cy="20" r="6" fill="#febc2e"/>
+  <circle cx="66" cy="20" r="6" fill="#28c840"/>
+  <rect x="110" y="10" width="740" height="20" rx="10" fill="#2a3458"/>
+  <text x="130" y="24" class="mono" font-size="12" fill="#9fb0d8">calendra.app</text>
+
+  <!-- nav -->
+  <text x="48" y="90" class="sans" font-size="26" font-weight="bold" fill="#f3f6ff">Calendra</text>
+  <rect x="800" y="66" width="120" height="40" rx="8" fill="#9fe436"/>
+  <text x="825" y="92" class="sans" font-size="15" font-weight="bold" fill="#10172a">Log in</text>
+
+  <!-- hero -->
+  <text x="48" y="220" class="sans" font-size="48" font-weight="bold" fill="#f3f6ff">Share an event.</text>
+  <text x="48" y="280" class="sans" font-size="48" font-weight="bold" fill="#9fe436">Skip the back-and-forth.</text>
+  <text x="48" y="330" class="sans" font-size="17" fill="#aab6d6">Add-to-calendar links, RSVP tracking, subscription calendars,</text>
+  <text x="48" y="356" class="sans" font-size="17" fill="#aab6d6">and recurring events — in one shareable page.</text>
+
+  <rect x="48" y="400" width="190" height="52" rx="10" fill="#9fe436"/>
+  <text x="80" y="433" class="sans" font-size="17" font-weight="bold" fill="#10172a">Get started</text>
+
+  <!-- decorative card -->
+  <rect x="600" y="160" width="310" height="340" rx="16" fill="#1b2440" stroke="#2a3458" stroke-width="2"/>
+  <rect x="624" y="190" width="120" height="14" rx="4" fill="#9fe436"/>
+  <rect x="624" y="220" width="260" height="20" rx="4" fill="#f3f6ff"/>
+  <rect x="624" y="250" width="200" height="12" rx="4" fill="#5b6a95"/>
+  <rect x="624" y="290" width="262" height="1" fill="#2a3458"/>
+  <rect x="624" y="310" width="262" height="40" rx="8" fill="#10172a" stroke="#2a3458"/>
+  <text x="640" y="335" class="mono" font-size="13" fill="#9fb0d8">Add to Google Calendar</text>
+  <rect x="624" y="360" width="262" height="40" rx="8" fill="#10172a" stroke="#2a3458"/>
+  <text x="640" y="385" class="mono" font-size="13" fill="#9fb0d8">Add to Outlook</text>
+  <rect x="624" y="410" width="262" height="40" rx="8" fill="#10172a" stroke="#2a3458"/>
+  <text x="640" y="435" class="mono" font-size="13" fill="#9fb0d8">Download .ics</text>
+
+  <text x="48" y="540" class="mono" font-size="12" fill="#5b6a95">(mockup — illustrative only, not a screen capture)</text>
+</svg>

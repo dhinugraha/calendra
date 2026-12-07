@@ -18,12 +18,21 @@ export default function Welcome() {
                 Add-to-calendar links, RSVP collection, and shareable subscription calendars — in one tool.
             </p>
 
-            <Link
-                href={auth.user ? '/dashboard' : '/login'}
-                className="rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-accent-ink hover:brightness-95"
-            >
-                {auth.user ? 'Go to dashboard' : 'Log in'}
-            </Link>
+            {auth.user ? (
+                <Link
+                    href="/dashboard"
+                    className="rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-accent-ink hover:brightness-95"
+                >
+                    Go to dashboard
+                </Link>
+            ) : (
+                <a
+                    href="/auth/oidc/redirect"
+                    className="rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-accent-ink hover:brightness-95"
+                >
+                    Log in
+                </a>
+            )}
         </div>
     );
 }

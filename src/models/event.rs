@@ -1,12 +1,13 @@
 use laravel::auth::policy;
-use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Draft, Faker, HasMany, Hooks, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
 use crate::models::{Rsvp, RsvpStatus, User};
 
-#[model]
+#[model(hooks, route_key = "slug")]
 pub struct Event {
     pub id: i64,
+    pub slug: String,
     pub user_id: i64,
     pub title: String,
     pub description: Option<String>,
@@ -37,6 +38,25 @@ pub struct Event {
     pub rsvps_maybe: HasMany<Rsvp>,
     #[has_many(filter = Rsvp::status.eq(RsvpStatus::No))]
     pub rsvps_no: HasMany<Rsvp>,
+}
+
+impl Hooks for Event {
+    async fn creating(event: &mut Draft<Self>) -> laravel::Result<()> {
+        if event.get(Event::slug).is_some() {
+            return Ok(());
+        }
+
+        for _ in 0..5 {
+            let slug = laravel::str::random(12);
+
+            if !Event::query().filter(Event::slug.eq(&slug)).exists().await? {
+                event.set(Event::slug, slug);
+                return Ok(());
+            }
+        }
+
+        laravel::abort!(500, "Could not generate a unique event slug.")
+    }
 }
 
 pub struct EventPolicy;

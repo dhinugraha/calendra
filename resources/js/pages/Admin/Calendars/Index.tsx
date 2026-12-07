@@ -5,6 +5,7 @@ import { AdminLayout } from '../../../layouts/AdminLayout';
 
 interface AdminCalendar {
     id: number;
+    slug: string;
     name: string;
     views_count: number;
     user?: { name: string; email: string };
@@ -33,7 +34,7 @@ export default function Index({ calendars }: { calendars: AdminCalendar[] }) {
                         {calendars.map((calendar) => (
                             <tr key={calendar.id} className="border-t border-line">
                                 <td className="px-4 py-2.5">
-                                    <Link href={`/calendars/${calendar.id}`} className="font-medium hover:underline">
+                                    <Link href={`/calendars/${calendar.slug}`} className="font-medium hover:underline">
                                         {calendar.name}
                                     </Link>
                                 </td>
@@ -42,7 +43,7 @@ export default function Index({ calendars }: { calendars: AdminCalendar[] }) {
                                 <td className="px-4 py-2.5 text-ink-soft">{calendar.subscriptions_count ?? 0}</td>
                                 <td className="px-4 py-2.5 text-right">
                                     <DeleteButton
-                                        href={`/admin/calendars/${calendar.id}`}
+                                        href={`/admin/calendars/${calendar.slug}`}
                                         className="font-semibold text-danger hover:underline"
                                     >
                                         Delete

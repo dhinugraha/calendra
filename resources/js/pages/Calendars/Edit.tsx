@@ -9,7 +9,7 @@ export default function Edit({ calendar }: { calendar: Calendar }) {
         <AppLayout>
             <Head title={`Edit ${calendar.name}`} />
             <h1 className="mb-6 font-display text-2xl font-bold">Edit calendar</h1>
-            <CalendarForm calendar={calendar} action={`/calendars/${calendar.id}`} method="put" />
+            <CalendarForm calendar={calendar} action={`/calendars/${calendar.slug}`} method="put" />
         </AppLayout>
     );
 }

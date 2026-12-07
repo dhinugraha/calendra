@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
-export function SubscribeForm({ calendarId }: { calendarId: number }) {
+export function SubscribeForm({ calendarId }: { calendarId: string }) {
     const form = useForm({ email: '' });
 
     function submit(e: FormEvent) {

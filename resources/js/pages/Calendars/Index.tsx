@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 
 import { DeleteButton } from '../../components/DeleteButton';
+import { ShareButton } from '../../components/ShareButton';
 import { AppLayout } from '../../layouts/AppLayout';
 import type { Calendar } from '../../types/models';
 
@@ -32,16 +33,20 @@ export default function Index({ calendars }: { calendars: Calendar[] }) {
                         >
                             <div className="flex items-center gap-3">
                                 <span className="h-3 w-3 rounded-full" style={{ backgroundColor: calendar.color }} />
-                                <Link href={`/calendars/${calendar.id}`} className="font-medium hover:underline">
+                                <Link href={`/calendars/${calendar.slug}`} className="font-medium hover:underline">
                                     {calendar.name}
                                 </Link>
                             </div>
                             <div className="flex items-center gap-3 text-sm">
-                                <Link href={`/calendars/${calendar.id}/edit`} className="font-semibold hover:underline">
+                                <ShareButton url={`${window.location.origin}/calendars/${calendar.slug}`} />
+                                <Link
+                                    href={`/calendars/${calendar.slug}/edit`}
+                                    className="font-semibold hover:underline"
+                                >
                                     Edit
                                 </Link>
                                 <DeleteButton
-                                    href={`/calendars/${calendar.id}`}
+                                    href={`/calendars/${calendar.slug}`}
                                     className="font-semibold text-danger hover:underline"
                                 >
                                     Delete

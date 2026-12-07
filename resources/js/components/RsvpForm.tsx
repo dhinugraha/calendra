@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
-export function RsvpForm({ eventId }: { eventId: number }) {
+export function RsvpForm({ eventId }: { eventId: string }) {
     const form = useForm({
         name: '',
         email: '',

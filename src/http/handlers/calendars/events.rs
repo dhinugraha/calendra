@@ -44,11 +44,24 @@ pub async fn store(
     Ok(redirect!(super::show, &calendar))
 }
 
+async fn calendar_and_event(calendar_slug: &str, event_id: i64) -> laravel::Result<(Calendar, CalendarEvent)> {
+    let calendar = Calendar::query()
+        .filter(Calendar::slug.eq(calendar_slug))
+        .first_or_fail()
+        .await?;
+    let calendar_event = CalendarEvent::find_or_fail(event_id).await?;
+
+    laravel::abort_if(calendar_event.calendar_id != calendar.id, 404)?;
+
+    Ok((calendar, calendar_event))
+}
+
 pub async fn edit(
     Authenticated(user): Authenticated<User>,
-    calendar: Calendar,
-    calendar_event: CalendarEvent,
+    Params((calendar_slug, event_id)): Params<(String, i64)>,
 ) -> laravel::Result<Page> {
+    let (calendar, calendar_event) = calendar_and_event(&calendar_slug, event_id).await?;
+
     user.authorize(CalendarEventPolicy::update, &calendar_event).await?;
 
     Ok(inertia::render(
@@ -59,10 +72,11 @@ pub async fn edit(
 
 pub async fn update(
     Authenticated(user): Authenticated<User>,
-    calendar: Calendar,
-    mut calendar_event: CalendarEvent,
+    Params((calendar_slug, event_id)): Params<(String, i64)>,
     Valid(input): Valid<CalendarEventInput>,
 ) -> laravel::Result<Redirect> {
+    let (calendar, mut calendar_event) = calendar_and_event(&calendar_slug, event_id).await?;
+
     user.authorize(CalendarEventPolicy::update, &calendar_event).await?;
 
     update!(calendar_event { ..input }).await?;
@@ -72,9 +86,10 @@ pub async fn update(
 
 pub async fn destroy(
     Authenticated(user): Authenticated<User>,
-    calendar: Calendar,
-    calendar_event: CalendarEvent,
+    Params((calendar_slug, event_id)): Params<(String, i64)>,
 ) -> laravel::Result<Redirect> {
+    let (calendar, calendar_event) = calendar_and_event(&calendar_slug, event_id).await?;
+
     user.authorize(CalendarEventPolicy::delete, &calendar_event).await?;
 
     calendar_event.delete().await?;

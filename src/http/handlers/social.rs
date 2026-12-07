@@ -25,6 +25,12 @@ pub async fn callback(
         return Ok(redirect!(login::show).with("status", "We couldn't confirm your email address."));
     };
 
+    // Super admins only ever authenticate through /admin/login. Block this before `auth.login`
+    // runs, so an identity provider that can assert an admin's email can never grant admin access.
+    if user.is_super_admin {
+        return Ok(redirect!(login::show).with("status", "This account signs in at /admin/login, not here."));
+    }
+
     if user.suspended_at.is_some() {
         return Ok(redirect!(login::show).with("status", "This account has been suspended."));
     }

@@ -39,6 +39,7 @@ export interface CalendarEvent {
 
 export interface Event {
     id: number;
+    slug: string;
     user_id: number;
     title: string;
     description: string | null;
@@ -61,6 +62,7 @@ export interface Event {
 
 export interface Calendar {
     id: number;
+    slug: string;
     user_id: number;
     name: string;
     description: string | null;

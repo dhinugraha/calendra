@@ -9,7 +9,7 @@ export default function Edit({ event }: { event: Event }) {
         <AppLayout>
             <Head title={`Edit ${event.title}`} />
             <h1 className="mb-6 font-display text-2xl font-bold">Edit event</h1>
-            <EventForm event={event} action={`/events/${event.id}`} method="put" />
+            <EventForm event={event} action={`/events/${event.slug}`} method="put" />
         </AppLayout>
     );
 }

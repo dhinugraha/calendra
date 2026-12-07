@@ -48,4 +48,17 @@ impl UserFactory {
     pub fn unverified(self) -> Self {
         self.state(|user, _| user.email_verified_at(None::<Timestamp>))
     }
+
+    pub fn admin(self) -> Self {
+        self.state(|user, _| {
+            user.is_super_admin(true)
+                .password("password")
+                .provider(None::<Provider>)
+                .provider_id(None::<String>)
+        })
+    }
+
+    pub fn suspended(self) -> Self {
+        self.state(|user, _| user.suspended_at(laravel::now()))
+    }
 }

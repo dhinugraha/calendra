@@ -52,7 +52,10 @@ export default function Dashboard({ events, calendars }: { events: Event[]; cale
                                 {events.map((event) => (
                                     <tr key={event.id} className="border-t border-line">
                                         <td className="px-4 py-2.5">
-                                            <Link href={`/events/${event.id}`} className="font-medium hover:underline">
+                                            <Link
+                                                href={`/events/${event.slug}`}
+                                                className="font-medium hover:underline"
+                                            >
                                                 {event.title}
                                             </Link>
                                         </td>
@@ -94,7 +97,7 @@ export default function Dashboard({ events, calendars }: { events: Event[]; cale
                                     <tr key={calendar.id} className="border-t border-line">
                                         <td className="px-4 py-2.5">
                                             <Link
-                                                href={`/calendars/${calendar.id}`}
+                                                href={`/calendars/${calendar.slug}`}
                                                 className="font-medium hover:underline"
                                             >
                                                 {calendar.name}

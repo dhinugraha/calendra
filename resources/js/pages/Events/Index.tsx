@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 
 import { DeleteButton } from '../../components/DeleteButton';
+import { ShareButton } from '../../components/ShareButton';
 import { AppLayout } from '../../layouts/AppLayout';
 import type { Event } from '../../types/models';
 
@@ -33,18 +34,19 @@ export default function Index({ events }: { events: Event[] }) {
                             <div className="flex items-center gap-3">
                                 <span className="h-3 w-3 rounded-full" style={{ backgroundColor: event.color }} />
                                 <div>
-                                    <Link href={`/events/${event.id}`} className="font-medium hover:underline">
+                                    <Link href={`/events/${event.slug}`} className="font-medium hover:underline">
                                         {event.title}
                                     </Link>
                                     <p className="text-xs text-ink-soft">{new Date(event.start_at).toLocaleString()}</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-3 text-sm">
-                                <Link href={`/events/${event.id}/edit`} className="font-semibold hover:underline">
+                                <ShareButton url={`${window.location.origin}/events/${event.slug}`} />
+                                <Link href={`/events/${event.slug}/edit`} className="font-semibold hover:underline">
                                     Edit
                                 </Link>
                                 <DeleteButton
-                                    href={`/events/${event.id}`}
+                                    href={`/events/${event.slug}`}
                                     className="font-semibold text-danger hover:underline"
                                 >
                                     Delete

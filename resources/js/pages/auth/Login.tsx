@@ -1,7 +1,18 @@
 import { Head, usePage } from '@inertiajs/react';
+import { useEffect } from 'react';
 
 export default function Login() {
     const { status } = usePage<{ status: string | null }>().props;
+
+    useEffect(() => {
+        if (!status) {
+            window.location.href = '/auth/oidc/redirect';
+        }
+    }, [status]);
+
+    if (!status) {
+        return null;
+    }
 
     return (
         <div className="flex min-h-screen items-center justify-center bg-bg px-4 font-sans text-ink">

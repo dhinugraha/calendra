@@ -36,7 +36,7 @@ export default function Show({ event }: { event: Event }) {
 
                     {isOwner && (
                         <div className="mb-5 flex gap-3">
-                            <Link href={`/events/${event.id}/edit`} className="text-sm font-semibold underline">
+                            <Link href={`/events/${event.slug}/edit`} className="text-sm font-semibold underline">
                                 Edit event
                             </Link>
                         </div>
@@ -53,14 +53,14 @@ export default function Show({ event }: { event: Event }) {
                             endAt: event.end_at,
                             rrule: event.rrule,
                         }}
-                        icsHref={`/events/${event.id}/ics`}
+                        icsHref={`/events/${event.slug}/ics`}
                     />
                 </div>
 
                 {event.collect_rsvp && (
                     <div className="mt-6">
                         <h2 className="mb-3 font-display text-lg font-bold">RSVP</h2>
-                        <RsvpForm eventId={event.id} />
+                        <RsvpForm eventId={event.slug} />
                     </div>
                 )}
 

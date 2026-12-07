@@ -1,11 +1,11 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
-use laravel::http::middleware::PreventRequestForgery;
+use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::http::handlers::admin;
 use crate::http::handlers::{calendars, dashboard, dev, events, login, social, welcome};
-use crate::http::middleware::RequireSuperAdmin;
+use crate::http::middleware::{EnsureNotSuspended, RequireSuperAdmin};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -17,15 +17,19 @@ pub fn routes(route: &mut Router) {
         route.get("/auth/{provider}/callback", social::callback);
     });
 
-    route.middleware(Authenticate).group(|route| {
+    route.middleware((Authenticate, EnsureNotSuspended)).group(|route| {
         route.post("/logout", login::logout);
         route.get("/dashboard", dashboard::show);
 
         resource!(events).without_middleware_for::<Authenticate>([Action::Show]);
-        resource!(events::rsvps::{store}).without_middleware::<Authenticate>();
+        resource!(events::rsvps::{store})
+            .without_middleware::<Authenticate>()
+            .middleware(Throttle::per_minute(10));
         resource!(calendars).without_middleware_for::<Authenticate>([Action::Show]);
         resource!(calendars::events);
-        resource!(calendars::subscriptions::{store}).without_middleware::<Authenticate>();
+        resource!(calendars::subscriptions::{store})
+            .without_middleware::<Authenticate>()
+            .middleware(Throttle::per_minute(10));
     });
 
     route.get("/events/{event}/ics", events::ics::show);

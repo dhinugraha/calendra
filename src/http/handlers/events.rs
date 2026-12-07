@@ -1,6 +1,7 @@
 pub mod ics;
 pub mod rsvps;
 
+use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
@@ -50,14 +51,18 @@ pub async fn store(
     Ok(redirect!(show, &event))
 }
 
-pub async fn show(mut event: Event) -> laravel::Result<Page> {
+pub async fn show(mut event: Event, auth: Auth<User>) -> laravel::Result<Page> {
     event.increment(Event::views_count, 1).await?;
 
-    let event = Event::query()
-        .with(Event::rsvps)
-        .with_count((Event::rsvps_yes, Event::rsvps_maybe, Event::rsvps_no))
-        .find_or_fail(event.id)
-        .await?;
+    let is_owner = auth.user().await?.is_some_and(|user| user.id == event.user_id);
+
+    let mut query = Event::query().with_count((Event::rsvps_yes, Event::rsvps_maybe, Event::rsvps_no));
+
+    if is_owner {
+        query = query.with(Event::rsvps);
+    }
+
+    let event = query.find_or_fail(event.id).await?;
 
     Ok(inertia::render("Events/Show", props! { event }))
 }

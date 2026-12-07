@@ -21,14 +21,14 @@ export default function Show({ calendar }: { calendar: Calendar }) {
 
             <div className="mb-6 flex flex-wrap items-center gap-3">
                 <a
-                    href={`/calendars/${calendar.id}/ics`}
+                    href={`/calendars/${calendar.slug}/ics`}
                     className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:brightness-95"
                 >
                     Download .ics
                 </a>
                 {isOwner && (
                     <Link
-                        href={`/calendars/${calendar.id}/events/create`}
+                        href={`/calendars/${calendar.slug}/events/create`}
                         className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold hover:bg-surface-2"
                     >
                         + Add event
@@ -38,7 +38,7 @@ export default function Show({ calendar }: { calendar: Calendar }) {
 
             <div className="mb-6">
                 <h2 className="mb-2 text-sm font-semibold">Get notified about new events</h2>
-                <SubscribeForm calendarId={calendar.id} />
+                <SubscribeForm calendarId={calendar.slug} />
             </div>
 
             <h2 className="mb-3 font-display text-lg font-bold">Events</h2>
@@ -59,13 +59,13 @@ export default function Show({ calendar }: { calendar: Calendar }) {
                                 {isOwner && (
                                     <div className="flex items-center gap-3 text-sm">
                                         <Link
-                                            href={`/calendars/${calendar.id}/events/${event.id}/edit`}
+                                            href={`/calendars/${calendar.slug}/events/${event.id}/edit`}
                                             className="font-semibold hover:underline"
                                         >
                                             Edit
                                         </Link>
                                         <DeleteButton
-                                            href={`/calendars/${calendar.id}/events/${event.id}`}
+                                            href={`/calendars/${calendar.slug}/events/${event.id}`}
                                             className="font-semibold text-danger hover:underline"
                                         >
                                             Delete

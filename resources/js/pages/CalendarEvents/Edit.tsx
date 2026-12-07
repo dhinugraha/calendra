@@ -9,7 +9,7 @@ export default function Edit({ calendar, calendar_event }: { calendar: Calendar;
         <AppLayout>
             <Head title={`Edit ${calendar_event.title}`} />
             <Link
-                href={`/calendars/${calendar.id}`}
+                href={`/calendars/${calendar.slug}`}
                 className="mb-4 inline-block text-sm text-ink-soft hover:underline"
             >
                 ← Back to {calendar.name}
@@ -17,7 +17,7 @@ export default function Edit({ calendar, calendar_event }: { calendar: Calendar;
             <h1 className="mb-6 font-display text-2xl font-bold">Edit event</h1>
             <CalendarEventForm
                 calendarEvent={calendar_event}
-                action={`/calendars/${calendar.id}/events/${calendar_event.id}`}
+                action={`/calendars/${calendar.slug}/events/${calendar_event.id}`}
                 method="put"
             />
         </AppLayout>
