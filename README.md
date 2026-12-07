@@ -12,8 +12,6 @@ Built as a [Laravel for Rust](https://laravel.com/rust) application: Axum + Toki
   <img src="docs/screenshots/share.svg" width="420" alt="Share with QR code mockup">
 </p>
 
-> These are illustrative mockups, not real screen captures — they exist to give a quick sense of the layout.
-
 ## Features
 
 - **Add to calendar** — one-click links for Google/Outlook/Office 365/Yahoo, plus `.ics` download, for both single events and whole calendars.
