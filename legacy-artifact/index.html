@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Calendra — Add-to-Calendar &amp; RSVP</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Work+Sans:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            /* tokens: ink navy + electric lime accent; layout: app shell with left-nav rail on desktop, top bar on mobile */
+            :root{
+              --bg:#F3F6F1;
+              --surface:#FFFFFF;
+              --surface-2:#ECF1E9;
+              --ink:#10172A;
+              --ink-soft:#4C5566;
+              --accent:#9FE436;
+              --accent-ink:#10172A;
+              --line:#DCE3D9;
+              --danger:#E0453D;
+              --warn:#D98A1E;
+              --good:#2E9E5B;
+              --radius:14px;
+              --font-display:'Unbounded', sans-serif;
+              --font-body:'Work Sans', sans-serif;
+              color-scheme: light;
+            }
+            @media (prefers-color-scheme: dark){
+              :root:not([data-theme="light"]){
+                --bg:#0B0F0C;
+                --surface:#12170F;
+                --surface-2:#182017;
+                --ink:#F3F6F1;
+                --ink-soft:#AAB4A6;
+                --accent:#C6FF5E;
+                --accent-ink:#0B0F0C;
+                --line:#263023;
+                color-scheme: dark;
+              }
+            }
+            :root[data-theme="dark"]{
+              --bg:#0B0F0C;
+              --surface:#12170F;
+              --surface-2:#182017;
+              --ink:#F3F6F1;
+              --ink-soft:#AAB4A6;
+              --accent:#C6FF5E;
+              --accent-ink:#0B0F0C;
+              --line:#263023;
+              color-scheme: dark;
+            }
+            *{box-sizing:border-box;}
+            html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);}
+            body{min-height:100vh;}
+            h1,h2,h3,.brand{font-family:var(--font-display);text-wrap:balance;}
+            a{color:var(--ink);}
+            button{font-family:var(--font-body);cursor:pointer;}
+            .app{display:flex;min-height:100vh;}
+            .rail{width:230px;flex:0 0 230px;background:var(--surface);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;}
+            .brand{display:flex;align-items:center;gap:8px;font-size:1.15rem;font-weight:700;padding:0 6px;}
+            .brand .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);}
+            .nav{display:flex;flex-direction:column;gap:4px;}
+            .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink-soft);font-weight:600;font-size:.92rem;}
+            .nav a.active{background:var(--surface-2);color:var(--ink);}
+            .nav a:hover{background:var(--surface-2);}
+            .rail-foot{margin-top:auto;font-size:.76rem;color:var(--ink-soft);padding:0 6px;line-height:1.5;}
+            .main{flex:1;min-width:0;padding:28px 36px 60px;max-width:980px;}
+            .topbar-mobile{display:none;}
+            @media (max-width: 760px){
+              .app{flex-direction:column;}
+              .rail{display:none;}
+              .topbar-mobile{display:flex;position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px;align-items:center;justify-content:space-between;gap:10px;overflow-x:auto;}
+              .topbar-mobile .brand{font-size:1rem;}
+              .topbar-mobile .nav{flex-direction:row;}
+              .main{padding:18px 16px 50px;max-width:100%;}
+            }
+            .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+            .page-head h1{font-size:1.6rem;margin:0 0 4px;}
+            .page-head p{margin:0;color:var(--ink-soft);max-width:60ch;font-size:.95rem;}
+            .btn{border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.88rem;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
+            .btn-accent{background:var(--accent);color:var(--accent-ink);}
+            .btn-accent:hover{filter:brightness(0.95);}
+            .btn-ghost{background:var(--surface-2);color:var(--ink);}
+            .btn-ghost:hover{filter:brightness(0.97);}
+            .btn-line{background:transparent;border:1.5px solid var(--line);color:var(--ink);}
+            .btn-danger{background:transparent;border:1.5px solid var(--danger);color:var(--danger);}
+            .btn:disabled{opacity:.5;cursor:not-allowed;}
+            .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;}
+            .grid{display:grid;gap:14px;}
+            .grid-2{grid-template-columns:1fr 1fr;}
+            @media (max-width:620px){.grid-2{grid-template-columns:1fr;}}
+            .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+            .field label{font-size:.78rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;}
+            input[type=text],input[type=email],input[type=number],input[type=date],input[type=time],textarea,select{
+              font-family:var(--font-body);font-size:.95rem;padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;
+            }
+            textarea{min-height:80px;resize:vertical;}
+            input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+            .chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+            .chip{border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;font-size:.82rem;font-weight:600;background:var(--surface);color:var(--ink-soft);}
+            .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+            .toggle-row{display:flex;align-items:center;gap:10px;}
+            .switch{position:relative;width:40px;height:22px;flex:0 0 auto;}
+            .switch input{opacity:0;width:0;height:0;}
+            .switch .track{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.15s;}
+            .switch .thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--surface);transition:.15s;}
+            .switch input:checked + .track{background:var(--accent);}
+            .switch input:checked + .track .thumb{transform:translateX(18px);}
+            .event-list{display:flex;flex-direction:column;gap:10px;}
+            .event-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-decoration:none;color:var(--ink);}
+            .event-row:hover{border-color:var(--ink-soft);}
+            .event-date{flex:0 0 58px;text-align:center;background:var(--surface-2);border-radius:9px;padding:6px 4px;font-family:var(--font-display);}
+            .event-date .d{font-size:1.2rem;font-weight:700;line-height:1;}
+            .event-date .m{font-size:.65rem;text-transform:uppercase;color:var(--ink-soft);}
+            .event-row .meta{flex:1;min-width:0;}
+            .event-row .meta .t{font-weight:700;font-size:.98rem;margin-bottom:2px;}
+            .event-row .meta .s{font-size:.8rem;color:var(--ink-soft);}
+            .badge{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;}
+            .badge.live{background:var(--accent);color:var(--accent-ink);}
+            .empty{padding:40px 20px;text-align:center;color:var(--ink-soft);border:1.5px dashed var(--line);border-radius:14px;}
+            .event-hero{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;margin-bottom:20px;}
+            .event-hero .brand-bar{height:6px;border-radius:999px;margin-bottom:18px;width:64px;}
+            .add-cal-menu{position:relative;display:inline-block;}
+            .add-cal-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+            .add-cal-list a,.add-cal-list button{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;font-size:.88rem;width:100%;text-align:left;}
+            .add-cal-list a:hover,.add-cal-list button:hover{border-color:var(--ink-soft);}
+            .icon-dot{width:10px;height:10px;border-radius:3px;}
+            .rsvp-tally{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;}
+            .tally-pill{flex:1;min-width:90px;background:var(--surface-2);border-radius:12px;padding:12px;text-align:center;}
+            .tally-pill .n{font-family:var(--font-display);font-size:1.3rem;}
+            .tally-pill .l{font-size:.7rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;}
+            .rsvp-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.88rem;}
+            .rsvp-row:last-child{border-bottom:none;}
+            .status-pill{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;}
+            .status-yes{background:#DCF6E3;color:var(--good);}
+            .status-maybe{background:#FCEBD2;color:var(--warn);}
+            .status-no{background:#FBE1DF;color:var(--danger);}
+            :root[data-theme="dark"] .status-yes, @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .status-yes{background:#163322;}}
+            .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:10px;font-size:.88rem;font-weight:600;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.2);}
+            .helptext{font-size:.78rem;color:var(--ink-soft);margin-top:4px;}
+            .section-title{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin:22px 0 10px;}
+            .rrule-box{background:var(--surface-2);border-radius:12px;padding:16px;margin-top:4px;}
+            .weekday-row{display:flex;gap:6px;margin-top:6px;}
+            .weekday-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);font-size:.78rem;font-weight:700;}
+            .weekday-btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+            .radio-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;}
+            .radio-row label{display:flex;align-items:center;gap:6px;font-size:.88rem;font-weight:600;color:var(--ink);}
+            .color-row{display:flex;gap:8px;}
+            .color-swatch{width:30px;height:30px;border-radius:50%;border:2px solid transparent;}
+            .color-swatch.sel{border-color:var(--ink);}
+            .inline-note{font-size:.78rem;background:var(--surface-2);border-radius:9px;padding:8px 12px;color:var(--ink-soft);margin-top:10px;}
+            .copy-row{display:flex;gap:8px;}
+            .copy-row input{flex:1;}
+            .subscriber-count{font-size:.82rem;color:var(--ink-soft);}
+            .skeleton{color:var(--ink-soft);font-size:.9rem;padding:20px 0;}
+        </style>
+    </head>
+    <body>
+        <div id="app" class="app"></div>
+        <script>
+            'use strict';
+
+            /* ---------- escaping / small utils ---------- */
+            function esc(s) {
+                return String(s == null ? '' : s).replace(
+                    /[&<>"']/g,
+                    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+                );
+            }
+            function uid() {
+                return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+            }
+            function pad2(n) {
+                return String(n).padStart(2, '0');
+            }
+            function qs(sel, root) {
+                return (root || document).querySelector(sel);
+            }
+            function qsa(sel, root) {
+                return Array.from((root || document).querySelectorAll(sel));
+            }
+
+            /* ---------- timezone-aware date math ---------- */
+            function tzOffsetMinutes(date, timeZone) {
+                try {
+                    const dtf = new Intl.DateTimeFormat('en-US', {
+                        timeZone,
+                        hourCycle: 'h23',
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                    });
+                    const parts = dtf.formatToParts(date).reduce((a, p) => {
+                        a[p.type] = p.value;
+                        return a;
+                    }, {});
+                    const asUTC = Date.UTC(
+                        +parts.year,
+                        +parts.month - 1,
+                        +parts.day,
+                        +parts.hour,
+                        +parts.minute,
+                        +parts.second,
+                    );
+                    return Math.round((asUTC - date.getTime()) / 60000);
+                } catch (e) {
+                    return 0;
+                }
+            }
+            function wallTimeToUTC(y, m, d, hh, mm, tz) {
+                let guess = Date.UTC(y, m - 1, d, hh, mm, 0);
+                for (let i = 0; i < 3; i++) {
+                    const off = tzOffsetMinutes(new Date(guess), tz);
+                    guess = Date.UTC(y, m - 1, d, hh, mm, 0) - off * 60000;
+                }
+                return new Date(guess);
+            }
+            function icsUTC(date) {
+                return (
+                    date.getUTCFullYear() +
+                    pad2(date.getUTCMonth() + 1) +
+                    pad2(date.getUTCDate()) +
+                    'T' +
+                    pad2(date.getUTCHours()) +
+                    pad2(date.getUTCMinutes()) +
+                    pad2(date.getUTCSeconds()) +
+                    'Z'
+                );
+            }
+            function icsDateOnly(y, m, d) {
+                return y + pad2(m) + pad2(d);
+            }
+            function fmtHuman(date, tz) {
+                try {
+                    return new Intl.DateTimeFormat('id-ID', {
+                        dateStyle: 'full',
+                        timeStyle: 'short',
+                        timeZone: tz,
+                    }).format(date);
+                } catch (e) {
+                    return date.toString();
+                }
+            }
+            function fmtShort(date, tz) {
+                try {
+                    return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', timeZone: tz }).format(
+                        date,
+                    );
+                } catch (e) {
+                    return date.toString();
+                }
+            }
+
+            /* ---------- event <-> concrete start/end instants ---------- */
+            function computeInstants(ev) {
+                if (ev.allDay) {
+                    const [sy, sm, sd] = ev.startDate.split('-').map(Number);
+                    const [ey, em, ed] = ev.endDate.split('-').map(Number);
+                    return { allDay: true, startDateOnly: [sy, sm, sd], endDateOnly: [ey, em, ed] };
+                }
+                const [sy, sm, sd] = ev.startDate.split('-').map(Number);
+                const [shh, smm] = ev.startTime.split(':').map(Number);
+                const [ey, em, ed] = ev.endDate.split('-').map(Number);
+                const [ehh, emm] = ev.endTime.split(':').map(Number);
+                const start = wallTimeToUTC(sy, sm, sd, shh, smm, ev.timezone);
+                const end = wallTimeToUTC(ey, em, ed, ehh, emm, ev.timezone);
+                return { allDay: false, start, end };
+            }
+
+            /* ---------- RRULE ---------- */
+            const WEEKDAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+            const WEEKDAY_LABELS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+            function buildRRuleString(r) {
+                if (!r || r.freq === 'none') return '';
+                const parts = ['FREQ=' + r.freq];
+                if (r.interval && r.interval > 1) parts.push('INTERVAL=' + r.interval);
+                if (r.freq === 'WEEKLY' && r.byweekday && r.byweekday.length)
+                    parts.push('BYDAY=' + r.byweekday.join(','));
+                if (r.freq === 'MONTHLY' && r.bymonthday) parts.push('BYMONTHDAY=' + r.bymonthday);
+                if (r.end === 'count' && r.count) parts.push('COUNT=' + r.count);
+                if (r.end === 'until' && r.until) {
+                    const [uy, um, ud] = r.until.split('-').map(Number);
+                    parts.push('UNTIL=' + icsDateOnly(uy, um, ud) + 'T235959Z');
+                }
+                return parts.join(';');
+            }
+            function rruleHuman(r) {
+                if (!r || r.freq === 'none') return 'Tidak berulang';
+                const n = r.interval && r.interval > 1 ? r.interval : 1;
+                const unitMap = {
+                    DAILY: ['hari', 'hari'],
+                    WEEKLY: ['minggu', 'minggu'],
+                    MONTHLY: ['bulan', 'bulan'],
+                    YEARLY: ['tahun', 'tahun'],
+                };
+                let s = 'Setiap ' + (n > 1 ? n + ' ' : '') + unitMap[r.freq][0];
+                if (r.freq === 'WEEKLY' && r.byweekday && r.byweekday.length) {
+                    s += ' pada ' + r.byweekday.map((d) => WEEKDAY_LABELS[WEEKDAYS.indexOf(d)]).join(', ');
+                }
+                if (r.freq === 'MONTHLY' && r.bymonthday) {
+                    s += ' tanggal ' + r.bymonthday;
+                }
+                if (r.end === 'count' && r.count) s += ', ' + r.count + 'x terjadi';
+                if (r.end === 'until' && r.until) s += ', sampai ' + r.until;
+                return s;
+            }
+
+            /* ---------- link builders ---------- */
+            function buildGoogleLink(ev) {
+                const inst = computeInstants(ev);
+                const base = 'https://calendar.google.com/calendar/render?action=TEMPLATE';
+                let dates;
+                if (inst.allDay) {
+                    const [ey, em, ed] = inst.endDateOnly;
+                    const endPlus = new Date(Date.UTC(ey, em - 1, ed + 1));
+                    dates =
+                        icsDateOnly(...inst.startDateOnly) +
+                        '/' +
+                        icsDateOnly(endPlus.getUTCFullYear(), endPlus.getUTCMonth() + 1, endPlus.getUTCDate());
+                } else {
+                    dates = icsUTC(inst.start) + '/' + icsUTC(inst.end);
+                }
+                const p = new URLSearchParams({
+                    text: ev.title || '',
+                    dates,
+                    details: ev.description || '',
+                    location: ev.location || '',
+                });
+                let url = base + '&' + p.toString();
+                const rr = buildRRuleString(ev.rrule);
+                if (rr) url += '&recur=' + encodeURIComponent('RRULE:' + rr);
+                return url;
+            }
+            function buildOutlookLink(ev, variant) {
+                const inst = computeInstants(ev);
+                const host = variant === 'office365' ? 'https://outlook.office.com' : 'https://outlook.live.com';
+                const startdt = inst.allDay ? ev.startDate : computeInstants(ev).start.toISOString();
+                const enddt = inst.allDay ? ev.endDate : computeInstants(ev).end.toISOString();
+                const p = new URLSearchParams({
+                    path: '/calendar/action/compose',
+                    rru: 'addevent',
+                    subject: ev.title || '',
+                    startdt,
+                    enddt,
+                    body: ev.description || '',
+                    location: ev.location || '',
+                    allday: inst.allDay ? 'true' : 'false',
+                });
+                return host + '/calendar/0/deeplink/compose?' + p.toString();
+            }
+            function buildYahooLink(ev) {
+                const inst = computeInstants(ev);
+                let st, dur;
+                if (inst.allDay) {
+                    st = ev.startDate.replace(/-/g, '');
+                    dur = 'allday';
+                } else {
+                    st = icsUTC(inst.start);
+                    const mins = Math.max(30, Math.round((inst.end - inst.start) / 60000));
+                    dur = pad2(Math.floor(mins / 60)) + pad2(mins % 60);
+                }
+                const p = new URLSearchParams({
+                    v: '60',
+                    view: 'd',
+                    type: '20',
+                    title: ev.title || '',
+                    st,
+                    desc: ev.description || '',
+                    in_loc: ev.location || '',
+                });
+                if (dur !== 'allday') p.set('dur', dur);
+                return 'https://calendar.yahoo.com/?' + p.toString();
+            }
+            function buildICS(events, calName) {
+                const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Calendra//ID', 'CALSCALE:GREGORIAN'];
+                if (calName) lines.push('X-WR-CALNAME:' + icsEscape(calName));
+                const now = icsUTC(new Date());
+                (Array.isArray(events) ? events : [events]).forEach((ev) => {
+                    const inst = computeInstants(ev);
+                    lines.push('BEGIN:VEVENT');
+                    lines.push('UID:' + (ev.id || uid()) + '@calendra');
+                    lines.push('DTSTAMP:' + now);
+                    if (inst.allDay) {
+                        const [ey, em, ed] = inst.endDateOnly;
+                        const endPlus = new Date(Date.UTC(ey, em - 1, ed + 1));
+                        lines.push('DTSTART;VALUE=DATE:' + icsDateOnly(...inst.startDateOnly));
+                        lines.push(
+                            'DTEND;VALUE=DATE:' +
+                                icsDateOnly(endPlus.getUTCFullYear(), endPlus.getUTCMonth() + 1, endPlus.getUTCDate()),
+                        );
+                    } else {
+                        lines.push('DTSTART:' + icsUTC(inst.start));
+                        lines.push('DTEND:' + icsUTC(inst.end));
+                    }
+                    const rr = buildRRuleString(ev.rrule);
+                    if (rr) lines.push('RRULE:' + rr);
+                    lines.push('SUMMARY:' + icsEscape(ev.title || ''));
+                    if (ev.description) lines.push('DESCRIPTION:' + icsEscape(ev.description));
+                    if (ev.location) lines.push('LOCATION:' + icsEscape(ev.location));
+                    lines.push('END:VEVENT');
+                });
+                lines.push('END:VCALENDAR');
+                return lines.join('\r\n');
+            }
+            function icsEscape(s) {
+                return String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+            }
+
+            /* ---------- toast ---------- */
+            let toastTimer = null;
+            function toast(msg) {
+                let t = document.getElementById('toast');
+                if (t) t.remove();
+                t = document.createElement('div');
+                t.id = 'toast';
+                t.className = 'toast';
+                t.textContent = msg;
+                document.body.appendChild(t);
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => t.remove(), 3200);
+            }
+
+            /* ---------- global state ---------- */
+            const STATE = { db: null, user: null, downloads: null, myId: null, activeUnsubs: [], tzList: [] };
+            try {
+                STATE.tzList = Intl.supportedValuesOf
+                    ? Intl.supportedValuesOf('timeZone')
+                    : ['UTC', Intl.DateTimeFormat().resolvedOptions().timeZone];
+            } catch (e) {
+                STATE.tzList = ['UTC'];
+            }
+            const DEFAULT_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+            const BRAND_COLORS = ['#9FE436', '#4C8DFF', '#FF8A4C', '#FF5D8F', '#7B61FF', '#2E9E5B'];
+
+            function clearSubs() {
+                STATE.activeUnsubs.forEach((u) => {
+                    try {
+                        u();
+                    } catch (e) {}
+                });
+                STATE.activeUnsubs = [];
+            }
+            function trackSub(u) {
+                STATE.activeUnsubs.push(u);
+            }
+
+            /* ---------- routing ---------- */
+            function parseHash() {
+                const h = location.hash.replace(/^#/, '') || 'dashboard';
+                const [view, param] = h.split('/');
+                return { view, param };
+            }
+            function navigate(hash) {
+                location.hash = hash;
+            }
+
+            function renderShell() {
+                const app = document.getElementById('app');
+                const r = parseHash();
+                const navItems = [
+                    ['dashboard', 'Dasbor'],
+                    ['create', 'Buat Event'],
+                    ['calendars', 'Kalender Langganan'],
+                ];
+                const navHtml = navItems
+                    .map(
+                        ([v, l]) =>
+                            `<a href="#${v}" class="${r.view === v ? 'active' : ''}" data-nav="${v}">${esc(l)}</a>`,
+                    )
+                    .join('');
+                app.innerHTML = `
+    <div class="topbar-mobile">
+      <div class="brand"><span class="dot"></span>Calendra</div>
+      <div class="nav">${navHtml}</div>
+    </div>
+    <div class="rail">
+      <div class="brand"><span class="dot"></span>Calendra</div>
+      <div class="nav">${navHtml}</div>
+      <div class="rail-foot">Buat link "Add to Calendar", kumpulkan RSVP, dan kelola kalender langganan — semua tersimpan di artifact ini.</div>
+    </div>
+    <div class="main" id="main"></div>
+  `;
+                renderRoute();
+            }
+
+            function renderRoute() {
+                clearSubs();
+                const main = document.getElementById('main');
+                const r = parseHash();
+                if (r.view === 'create') return renderCreateEvent(main);
+                if (r.view === 'event') return renderEventPage(main, r.param);
+                if (r.view === 'calendars') return renderCalendarsList(main);
+                if (r.view === 'new-calendar') return renderCreateCalendar(main);
+                if (r.view === 'calendar') return renderCalendarPage(main, r.param);
+                return renderDashboard(main);
+            }
+
+            /* ---------- Dashboard ---------- */
+            function renderDashboard(main) {
+                main.innerHTML = `
+    <div class="page-head">
+      <div><h1>Event Saya</h1><p>Semua event "Add to Calendar" yang kamu buat lewat generator ini.</p></div>
+      <a href="#create" class="btn btn-accent">+ Buat Event</a>
+    </div>
+    <div id="dash-list" class="event-list"><div class="skeleton">Memuat event…</div></div>
+  `;
+                if (!STATE.db || !STATE.myId) {
+                    qs('#dash-list').innerHTML = `<div class="empty">Sign in diperlukan untuk menyimpan event.</div>`;
+                    return;
+                }
+                const list = qs('#dash-list');
+                let timedOut = false;
+                const timer = setTimeout(() => {
+                    timedOut = true;
+                    if (list) list.innerHTML = `<div class="empty">Data belum bisa dimuat. Coba lagi sebentar.</div>`;
+                }, 10000);
+                const q = STATE.db
+                    .collection('events')
+                    .where('ownerId', '==', STATE.myId)
+                    .orderBy('createdAt', 'desc')
+                    .limit(50);
+                const unsub = q.onSnapshot(
+                    (snap) => {
+                        clearTimeout(timer);
+                        if (timedOut) return;
+                        if (snap.empty) {
+                            list.innerHTML = `<div class="empty">Belum ada event. Klik "Buat Event" untuk mulai.</div>`;
+                            return;
+                        }
+                        list.innerHTML = snap.docs.map((d) => eventRowHtml(d.id, d.data())).join('');
+                    },
+                    (err) => {
+                        clearTimeout(timer);
+                        list.innerHTML = `<div class="empty">Gagal memuat (${esc(err.code)}).</div>`;
+                    },
+                );
+                trackSub(unsub);
+            }
+            function eventRowHtml(id, ev) {
+                const inst = computeInstants(ev);
+                let dLabel = '--',
+                    mLabel = '';
+                try {
+                    if (ev.allDay) {
+                        dLabel = String(inst.startDateOnly[2]).padStart(2, '0');
+                        mLabel = new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(
+                            new Date(Date.UTC(inst.startDateOnly[0], inst.startDateOnly[1] - 1, 1)),
+                        );
+                    } else {
+                        dLabel = pad2(inst.start.getUTCDate());
+                        mLabel = fmtShort(inst.start, ev.timezone).split(' ')[1] || '';
+                    }
+                } catch (e) {}
+                return `<a class="event-row" href="#event/${esc(id)}">
+    <div class="event-date"><div class="d">${dLabel}</div><div class="m">${esc(mLabel)}</div></div>
+    <div class="meta"><div class="t">${esc(ev.title || '(tanpa judul)')}</div><div class="s">${esc(ev.location || 'Tanpa lokasi')} ${ev.rrule && ev.rrule.freq !== 'none' ? '· berulang' : ''}</div></div>
+    ${ev.collectRsvp ? '<span class="badge live">RSVP</span>' : ''}
+  </a>`;
+            }
+
+            /* ---------- Create Event form (shared by top-level + calendar-attached) ---------- */
+            function recurrenceBuilderHtml(prefix) {
+                return `
+  <div class="rrule-box">
+    <div class="radio-row" id="${prefix}-freq-row">
+      <label><input type="radio" name="${prefix}-freq" value="none" checked> Tidak berulang</label>
+      <label><input type="radio" name="${prefix}-freq" value="DAILY"> Harian</label>
+      <label><input type="radio" name="${prefix}-freq" value="WEEKLY"> Mingguan</label>
+      <label><input type="radio" name="${prefix}-freq" value="MONTHLY"> Bulanan</label>
+      <label><input type="radio" name="${prefix}-freq" value="YEARLY"> Tahunan</label>
+    </div>
+    <div id="${prefix}-freq-detail" style="display:none;margin-top:14px;">
+      <div class="field" style="max-width:160px;">
+        <label>Ulangi setiap</label>
+        <input type="number" min="1" value="1" id="${prefix}-interval">
+      </div>
+      <div id="${prefix}-weekday-wrap" style="display:none;">
+        <label style="font-size:.78rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;">Pada hari</label>
+        <div class="weekday-row">${WEEKDAYS.map((w, i) => `<button type="button" class="weekday-btn" data-wd="${w}" data-prefix="${prefix}">${WEEKDAY_LABELS[i]}</button>`).join('')}</div>
+      </div>
+      <div id="${prefix}-monthday-wrap" style="display:none;" class="field" style="max-width:160px;">
+        <label>Tanggal ke-</label>
+        <input type="number" min="1" max="31" value="1" id="${prefix}-bymonthday">
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label>Berakhir</label>
+        <div class="radio-row">
+          <label><input type="radio" name="${prefix}-end" value="never" checked> Tidak pernah</label>
+          <label><input type="radio" name="${prefix}-end" value="count"> Setelah <input type="number" min="1" value="10" id="${prefix}-count" style="width:60px;display:inline-block;"> kali</label>
+          <label><input type="radio" name="${prefix}-end" value="until"> Pada <input type="date" id="${prefix}-until" style="display:inline-block;width:auto;"></label>
+        </div>
+      </div>
+    </div>
+  </div>`;
+            }
+            function wireRecurrenceBuilder(prefix) {
+                const freqRadios = qsa(`input[name="${prefix}-freq"]`);
+                const detail = document.getElementById(prefix + '-freq-detail');
+                const weekdayWrap = document.getElementById(prefix + '-weekday-wrap');
+                const monthdayWrap = document.getElementById(prefix + '-monthday-wrap');
+                freqRadios.forEach((r) =>
+                    r.addEventListener('change', () => {
+                        const v = qsa(`input[name="${prefix}-freq"]`).find((x) => x.checked).value;
+                        detail.style.display = v === 'none' ? 'none' : 'block';
+                        weekdayWrap.style.display = v === 'WEEKLY' ? 'block' : 'none';
+                        monthdayWrap.style.display = v === 'MONTHLY' ? 'block' : 'none';
+                    }),
+                );
+                qsa(`.weekday-btn[data-prefix="${prefix}"]`).forEach((b) =>
+                    b.addEventListener('click', () => b.classList.toggle('on')),
+                );
+            }
+            function readRecurrence(prefix) {
+                const freq = (qsa(`input[name="${prefix}-freq"]`).find((x) => x.checked) || {}).value || 'none';
+                if (freq === 'none') return { freq: 'none' };
+                const interval = +(document.getElementById(prefix + '-interval') || {}).value || 1;
+                const byweekday = qsa(`.weekday-btn[data-prefix="${prefix}"].on`).map((b) => b.dataset.wd);
+                const bymonthday = +(document.getElementById(prefix + '-bymonthday') || {}).value || undefined;
+                const end = (qsa(`input[name="${prefix}-end"]`).find((x) => x.checked) || {}).value || 'never';
+                const count = +(document.getElementById(prefix + '-count') || {}).value || 10;
+                const until = (document.getElementById(prefix + '-until') || {}).value || '';
+                return { freq, interval, byweekday, bymonthday, end, count, until };
+            }
+
+            function eventFormHtml(prefix, opts) {
+                opts = opts || {};
+                const today = new Date();
+                const todayStr = today.getFullYear() + '-' + pad2(today.getMonth() + 1) + '-' + pad2(today.getDate());
+                return `
+  <div class="field"><label>Judul Event</label><input type="text" id="${prefix}-title" placeholder="Rapat Tim, Konser, Webinar…"></div>
+  <div class="field"><label>Deskripsi</label><textarea id="${prefix}-desc" placeholder="Detail event, link meeting, dsb."></textarea></div>
+  <div class="field"><label>Lokasi</label><input type="text" id="${prefix}-loc" placeholder="Alamat atau link online"></div>
+  <div class="toggle-row" style="margin-bottom:14px;">
+    <label class="switch"><input type="checkbox" id="${prefix}-allday"><span class="track"><span class="thumb"></span></span></label>
+    <span style="font-size:.88rem;font-weight:600;">Acara sepanjang hari</span>
+  </div>
+  <div class="grid grid-2">
+    <div class="field"><label>Mulai — tanggal</label><input type="date" id="${prefix}-start-date" value="${todayStr}"></div>
+    <div class="field" id="${prefix}-start-time-wrap"><label>Mulai — jam</label><input type="time" id="${prefix}-start-time" value="09:00"></div>
+    <div class="field"><label>Selesai — tanggal</label><input type="date" id="${prefix}-end-date" value="${todayStr}"></div>
+    <div class="field" id="${prefix}-end-time-wrap"><label>Selesai — jam</label><input type="time" id="${prefix}-end-time" value="10:00"></div>
+  </div>
+  <div class="field"><label>Zona waktu</label>
+    <select id="${prefix}-tz">${STATE.tzList.map((z) => `<option value="${esc(z)}" ${z === DEFAULT_TZ ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select>
+  </div>
+  <div class="section-title">Pengulangan</div>
+  ${recurrenceBuilderHtml(prefix)}
+  <div class="section-title">Warna brand</div>
+  <div class="color-row" id="${prefix}-colors">${BRAND_COLORS.map((c, i) => `<button type="button" class="color-swatch ${i === 0 ? 'sel' : ''}" style="background:${c}" data-color="${c}"></button>`).join('')}</div>
+  ${
+      opts.rsvpToggle !== false
+          ? `
+  <div class="toggle-row" style="margin:18px 0 0;">
+    <label class="switch"><input type="checkbox" id="${prefix}-rsvp" checked><span class="track"><span class="thumb"></span></span></label>
+    <span style="font-size:.88rem;font-weight:600;">Kumpulkan RSVP dari tamu</span>
+  </div>`
+          : ''
+  }
+  `;
+            }
+            function wireEventForm(prefix) {
+                const allday = document.getElementById(prefix + '-allday');
+                const startTimeWrap = document.getElementById(prefix + '-start-time-wrap');
+                const endTimeWrap = document.getElementById(prefix + '-end-time-wrap');
+                allday.addEventListener('change', () => {
+                    startTimeWrap.style.display = allday.checked ? 'none' : 'flex';
+                    endTimeWrap.style.display = allday.checked ? 'none' : 'flex';
+                });
+                qsa(`#${prefix}-colors .color-swatch`).forEach((b) =>
+                    b.addEventListener('click', () => {
+                        qsa(`#${prefix}-colors .color-swatch`).forEach((x) => x.classList.remove('sel'));
+                        b.classList.add('sel');
+                    }),
+                );
+                wireRecurrenceBuilder(prefix);
+            }
+            function readEventForm(prefix) {
+                const title = document.getElementById(prefix + '-title').value.trim();
+                const description = document.getElementById(prefix + '-desc').value.trim();
+                const location = document.getElementById(prefix + '-loc').value.trim();
+                const allDay = document.getElementById(prefix + '-allday').checked;
+                const startDate = document.getElementById(prefix + '-start-date').value;
+                const endDate = document.getElementById(prefix + '-end-date').value;
+                const startTime = document.getElementById(prefix + '-start-time').value || '09:00';
+                const endTime = document.getElementById(prefix + '-end-time').value || '10:00';
+                const timezone = document.getElementById(prefix + '-tz').value;
+                const color = (qsa(`#${prefix}-colors .color-swatch.sel`)[0] || {}).dataset
+                    ? qsa(`#${prefix}-colors .color-swatch.sel`)[0].dataset.color
+                    : BRAND_COLORS[0];
+                const rsvpEl = document.getElementById(prefix + '-rsvp');
+                const collectRsvp = rsvpEl ? rsvpEl.checked : false;
+                const rrule = readRecurrence(prefix);
+                return {
+                    title,
+                    description,
+                    location,
+                    allDay,
+                    startDate,
+                    endDate,
+                    startTime,
+                    endTime,
+                    timezone,
+                    color,
+                    collectRsvp,
+                    rrule,
+                };
+            }
+
+            function renderCreateEvent(main) {
+                main.innerHTML = `
+    <div class="page-head"><div><h1>Buat Event</h1><p>Isi detail event, atur pengulangan bila perlu, lalu dapatkan link "Add to Calendar" untuk Google, Outlook, Yahoo dan file .ics.</p></div></div>
+    <div class="card" style="max-width:640px;">
+      <form id="create-form">${eventFormHtml('ce')}
+        <button type="submit" class="btn btn-accent" style="margin-top:6px;">Buat &amp; Dapatkan Link</button>
+      </form>
+    </div>
+  `;
+                wireEventForm('ce');
+                document.getElementById('create-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const data = readEventForm('ce');
+                    if (!data.title) {
+                        toast('Judul event wajib diisi');
+                        return;
+                    }
+                    if (!STATE.db || !STATE.myId) {
+                        toast('Sign in diperlukan untuk menyimpan event');
+                        return;
+                    }
+                    const btn = e.target.querySelector('button[type=submit]');
+                    btn.disabled = true;
+                    btn.textContent = 'Menyimpan…';
+                    try {
+                        const ref = await STATE.db
+                            .collection('events')
+                            .add({ ...data, ownerId: STATE.myId, createdAt: Date.now() });
+                        navigate('event/' + ref.id);
+                    } catch (err) {
+                        toast('Gagal menyimpan: ' + err.code);
+                        btn.disabled = false;
+                        btn.textContent = 'Buat & Dapatkan Link';
+                    }
+                });
+            }
+
+            /* ---------- Add-to-calendar widget (shared) ---------- */
+            function addToCalendarMenuHtml(ev) {
+                return `
+  <div class="add-cal-list">
+    <a href="${esc(buildGoogleLink(ev))}" target="_blank" rel="noopener"><span class="icon-dot" style="background:#4285F4;"></span> Google Calendar</a>
+    <a href="${esc(buildOutlookLink(ev, 'live'))}" target="_blank" rel="noopener"><span class="icon-dot" style="background:#0078D4;"></span> Outlook.com</a>
+    <a href="${esc(buildOutlookLink(ev, 'office365'))}" target="_blank" rel="noopener"><span class="icon-dot" style="background:#D83B01;"></span> Office 365</a>
+    <a href="${esc(buildYahooLink(ev))}" target="_blank" rel="noopener"><span class="icon-dot" style="background:#6001D2;"></span> Yahoo Calendar</a>
+    <button type="button" id="ics-dl-btn"><span class="icon-dot" style="background:#111;"></span> Apple / Download .ics</button>
+  </div>
+  ${ev.rrule && ev.rrule.freq !== 'none' ? `<div class="inline-note">Pengulangan didukung penuh di Google Calendar dan file .ics. Outlook &amp; Yahoo web link akan membuka event pertama saja — tambahkan pengulangan manual di sana bila perlu.</div>` : ''}
+  `;
+            }
+            function wireAddToCalendarMenu(ev) {
+                const btn = document.getElementById('ics-dl-btn');
+                if (!btn) return;
+                btn.addEventListener('click', async () => {
+                    const ics = buildICS(ev, ev.title);
+                    if (STATE.downloads) {
+                        try {
+                            await STATE.downloads.save({
+                                filename:
+                                    (ev.title || 'event')
+                                        .replace(/[^a-z0-9\- ]/gi, '')
+                                        .trim()
+                                        .slice(0, 60) + '.ics',
+                                data: ics,
+                            });
+                            toast('File .ics disimpan');
+                        } catch (err) {
+                            toast('Download dibatalkan atau gagal');
+                        }
+                    } else {
+                        toast('Download tidak tersedia di tampilan ini');
+                    }
+                });
+            }
+
+            /* ---------- Event public page ---------- */
+            function renderEventPage(main, id) {
+                if (!id) {
+                    main.innerHTML = `<div class="empty">Event tidak ditemukan.</div>`;
+                    return;
+                }
+                main.innerHTML = `<div class="skeleton">Memuat event…</div>`;
+                if (!STATE.db) {
+                    main.innerHTML = `<div class="empty">Sign in diperlukan.</div>`;
+                    return;
+                }
+                let timedOut = false;
+                const timer = setTimeout(() => {
+                    timedOut = true;
+                    main.innerHTML = `<div class="empty">Event belum bisa dimuat.</div>`;
+                }, 10000);
+                const ref = STATE.db.doc('events/' + id);
+                const unsub = ref.onSnapshot(
+                    (snap) => {
+                        clearTimeout(timer);
+                        if (timedOut) return;
+                        if (!snap.exists) {
+                            main.innerHTML = `<div class="empty">Event tidak ditemukan atau sudah dihapus.</div>`;
+                            return;
+                        }
+                        const ev = snap.data();
+                        ev.id = id;
+                        renderEventBody(main, id, ev);
+                    },
+                    (err) => {
+                        clearTimeout(timer);
+                        main.innerHTML = `<div class="empty">Gagal memuat (${esc(err.code)}).</div>`;
+                    },
+                );
+                trackSub(unsub);
+            }
+            function renderEventBody(main, id, ev) {
+                const isOwner = STATE.myId && ev.ownerId === STATE.myId;
+                let whenLabel;
+                try {
+                    if (ev.allDay)
+                        whenLabel =
+                            ev.startDate === ev.endDate
+                                ? ev.startDate + ' · sepanjang hari'
+                                : ev.startDate + ' – ' + ev.endDate + ' · sepanjang hari';
+                    else {
+                        const inst = computeInstants(ev);
+                        whenLabel = fmtHuman(inst.start, ev.timezone) + ' – ' + fmtHuman(inst.end, ev.timezone);
+                    }
+                } catch (e) {
+                    whenLabel = '—';
+                }
+                main.innerHTML = `
+    <div class="page-head"><div><a href="#dashboard" style="font-size:.82rem;color:var(--ink-soft);text-decoration:none;">&larr; Dasbor</a></div>
+      ${isOwner ? `<button class="btn btn-danger" id="del-event">Hapus Event</button>` : ''}
+    </div>
+    <div class="event-hero">
+      <div class="brand-bar" style="background:${esc(ev.color || BRAND_COLORS[0])}"></div>
+      <h1 style="margin:0 0 6px;">${esc(ev.title || '(tanpa judul)')}</h1>
+      <p style="color:var(--ink-soft);margin:0 0 4px;">${esc(whenLabel)} · ${esc(ev.timezone || '')}</p>
+      ${ev.location ? `<p style="margin:0 0 16px;">${esc(ev.location)}</p>` : ''}
+      ${ev.description ? `<p style="white-space:pre-wrap;margin:0 0 16px;">${esc(ev.description)}</p>` : ''}
+      <p style="font-size:.82rem;color:var(--ink-soft);margin:0 0 16px;">${esc(rruleHuman(ev.rrule))}</p>
+      <div class="section-title" style="margin-top:4px;">Tambahkan ke kalender</div>
+      <div id="atc-menu"></div>
+      <div class="copy-row" style="margin-top:14px;">
+        <input type="text" readonly id="share-link" value="${esc(location.origin + location.pathname + '#event/' + id)}">
+        <button type="button" class="btn btn-line" id="copy-link">Salin link</button>
+      </div>
+    </div>
+    ${ev.collectRsvp ? `<div class="card" id="rsvp-card"></div>` : ''}
+    ${isOwner && ev.collectRsvp ? `<div class="card" id="rsvp-admin" style="margin-top:16px;"></div>` : ''}
+  `;
+                document.getElementById('atc-menu').innerHTML = addToCalendarMenuHtml(ev);
+                wireAddToCalendarMenu(ev);
+                document.getElementById('copy-link').addEventListener('click', async () => {
+                    const val = document.getElementById('share-link').value;
+                    try {
+                        await navigator.clipboard.writeText(val);
+                        toast('Link disalin');
+                    } catch (e) {
+                        toast('Tidak bisa menyalin otomatis — salin manual');
+                    }
+                });
+                if (isOwner) {
+                    document.getElementById('del-event').addEventListener('click', async () => {
+                        if (!confirm('Hapus event ini?')) return;
+                        try {
+                            await STATE.db.doc('events/' + id).delete();
+                            navigate('dashboard');
+                            toast('Event dihapus');
+                        } catch (err) {
+                            toast('Gagal menghapus');
+                        }
+                    });
+                }
+                if (ev.collectRsvp) {
+                    renderRsvpForm(document.getElementById('rsvp-card'), id);
+                }
+                if (isOwner && ev.collectRsvp) {
+                    renderRsvpAdmin(document.getElementById('rsvp-admin'), id);
+                }
+            }
+
+            /* ---------- RSVP ---------- */
+            function renderRsvpForm(card, eventId) {
+                card.innerHTML = `
+    <h3 style="margin-top:0;">RSVP</h3>
+    <form id="rsvp-form">
+      <div class="grid grid-2">
+        <div class="field"><label>Nama</label><input type="text" id="rsvp-name" required></div>
+        <div class="field"><label>Email (opsional)</label><input type="email" id="rsvp-email"></div>
+      </div>
+      <div class="field"><label>Kehadiran</label>
+        <div class="radio-row">
+          <label><input type="radio" name="rsvp-status" value="yes" checked> Hadir</label>
+          <label><input type="radio" name="rsvp-status" value="maybe"> Mungkin</label>
+          <label><input type="radio" name="rsvp-status" value="no"> Tidak hadir</label>
+        </div>
+      </div>
+      <div class="field" style="max-width:160px;"><label>Jumlah tamu tambahan</label><input type="number" id="rsvp-guests" min="0" value="0"></div>
+      <div class="field"><label>Catatan</label><textarea id="rsvp-note" placeholder="Alergi makanan, pertanyaan, dsb."></textarea></div>
+      <button type="submit" class="btn btn-accent">Kirim RSVP</button>
+    </form>
+  `;
+                document.getElementById('rsvp-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    if (!STATE.db) {
+                        toast('Sign in diperlukan untuk RSVP');
+                        return;
+                    }
+                    const name = document.getElementById('rsvp-name').value.trim();
+                    if (!name) {
+                        toast('Nama wajib diisi');
+                        return;
+                    }
+                    const status = qsa('input[name="rsvp-status"]').find((x) => x.checked).value;
+                    const email = document.getElementById('rsvp-email').value.trim();
+                    const guests = +document.getElementById('rsvp-guests').value || 0;
+                    const note = document.getElementById('rsvp-note').value.trim();
+                    const btn = e.target.querySelector('button[type=submit]');
+                    btn.disabled = true;
+                    try {
+                        await STATE.db
+                            .collection('rsvps')
+                            .add({ eventId, name, email, status, guests, note, submittedAt: Date.now() });
+                        card.innerHTML = `<h3 style="margin-top:0;">Terima kasih, ${esc(name)}!</h3><p style="color:var(--ink-soft);">RSVP kamu (${esc(status === 'yes' ? 'Hadir' : status === 'maybe' ? 'Mungkin' : 'Tidak hadir')}) sudah tercatat.</p>`;
+                    } catch (err) {
+                        toast('Gagal mengirim RSVP');
+                        btn.disabled = false;
+                    }
+                });
+            }
+            function renderRsvpAdmin(card, eventId) {
+                card.innerHTML = `<h3 style="margin-top:0;">Respons RSVP</h3><div id="rsvp-admin-body" class="skeleton">Memuat respons…</div>`;
+                const body = document.getElementById('rsvp-admin-body');
+                let timedOut = false;
+                const timer = setTimeout(() => {
+                    timedOut = true;
+                    body.innerHTML = 'Respons belum bisa dimuat.';
+                }, 10000);
+                const q = STATE.db
+                    .collection('rsvps')
+                    .where('eventId', '==', eventId)
+                    .orderBy('submittedAt', 'desc')
+                    .limit(300);
+                const unsub = q.onSnapshot(
+                    (snap) => {
+                        clearTimeout(timer);
+                        if (timedOut) return;
+                        if (snap.empty) {
+                            body.innerHTML = `<div class="empty">Belum ada respons.</div>`;
+                            return;
+                        }
+                        let yes = 0,
+                            maybe = 0,
+                            no = 0;
+                        snap.docs.forEach((d) => {
+                            const r = d.data();
+                            const n = 1 + (r.guests || 0);
+                            if (r.status === 'yes') yes += n;
+                            else if (r.status === 'maybe') maybe += n;
+                            else no += n;
+                        });
+                        body.innerHTML = `
+      <div class="rsvp-tally">
+        <div class="tally-pill"><div class="n">${yes}</div><div class="l">Hadir</div></div>
+        <div class="tally-pill"><div class="n">${maybe}</div><div class="l">Mungkin</div></div>
+        <div class="tally-pill"><div class="n">${no}</div><div class="l">Tidak</div></div>
+      </div>
+      <div>${snap.docs
+          .map((d) => {
+              const r = d.data();
+              const cls = r.status === 'yes' ? 'status-yes' : r.status === 'maybe' ? 'status-maybe' : 'status-no';
+              const label = r.status === 'yes' ? 'Hadir' : r.status === 'maybe' ? 'Mungkin' : 'Tidak hadir';
+              return `<div class="rsvp-row"><span>${esc(r.name)}${r.guests ? ' +' + esc(r.guests) : ''}${r.note ? ' — ' + esc(r.note) : ''}</span><span class="status-pill ${cls}">${label}</span></div>`;
+          })
+          .join('')}</div>
+    `;
+                    },
+                    (err) => {
+                        clearTimeout(timer);
+                        body.innerHTML = `Gagal memuat (${esc(err.code)}).`;
+                    },
+                );
+                trackSub(unsub);
+            }
+
+            /* ---------- Subscription calendars ---------- */
+            function renderCalendarsList(main) {
+                main.innerHTML = `
+    <div class="page-head"><div><h1>Kalender Langganan</h1><p>Kumpulan event berulang dalam satu link yang bisa diikuti orang lain, plus unduhan .ics gabungan.</p></div>
+      <a href="#new-calendar" class="btn btn-accent">+ Kalender Baru</a></div>
+    <div id="cal-list" class="event-list"><div class="skeleton">Memuat kalender…</div></div>
+  `;
+                if (!STATE.db || !STATE.myId) {
+                    qs('#cal-list').innerHTML = `<div class="empty">Sign in diperlukan.</div>`;
+                    return;
+                }
+                const list = qs('#cal-list');
+                let timedOut = false;
+                const timer = setTimeout(() => {
+                    timedOut = true;
+                    list.innerHTML = `<div class="empty">Belum bisa dimuat.</div>`;
+                }, 10000);
+                const q = STATE.db
+                    .collection('calendars')
+                    .where('ownerId', '==', STATE.myId)
+                    .orderBy('createdAt', 'desc')
+                    .limit(50);
+                const unsub = q.onSnapshot(
+                    (snap) => {
+                        clearTimeout(timer);
+                        if (timedOut) return;
+                        if (snap.empty) {
+                            list.innerHTML = `<div class="empty">Belum ada kalender. Buat satu untuk mulai mengumpulkan event berulang.</div>`;
+                            return;
+                        }
+                        list.innerHTML = snap.docs
+                            .map((d) => {
+                                const c = d.data();
+                                return `<a class="event-row" href="#calendar/${esc(d.id)}">
+        <div class="event-date" style="background:${esc(c.color || BRAND_COLORS[0])}22;"><div class="d" style="font-size:.9rem;">📅</div></div>
+        <div class="meta"><div class="t">${esc(c.name || '(tanpa nama)')}</div><div class="s">${esc(c.description || 'Kalender langganan')}</div></div>
+      </a>`;
+                            })
+                            .join('');
+                    },
+                    (err) => {
+                        clearTimeout(timer);
+                        list.innerHTML = `<div class="empty">Gagal memuat (${esc(err.code)}).</div>`;
+                    },
+                );
+                trackSub(unsub);
+            }
+            function renderCreateCalendar(main) {
+                main.innerHTML = `
+    <div class="page-head"><div><h1>Kalender Langganan Baru</h1><p>Beri nama kalendernya — kamu bisa menambah event setelah dibuat.</p></div></div>
+    <div class="card" style="max-width:560px;">
+      <form id="cal-form">
+        <div class="field"><label>Nama kalender</label><input type="text" id="cal-name" placeholder="Jadwal Latihan Tim, Event Komunitas…"></div>
+        <div class="field"><label>Deskripsi</label><textarea id="cal-desc"></textarea></div>
+        <div class="section-title">Warna brand</div>
+        <div class="color-row" id="cal-colors">${BRAND_COLORS.map((c, i) => `<button type="button" class="color-swatch ${i === 0 ? 'sel' : ''}" style="background:${c}" data-color="${c}"></button>`).join('')}</div>
+        <button type="submit" class="btn btn-accent" style="margin-top:16px;">Buat Kalender</button>
+      </form>
+    </div>
+  `;
+                qsa('#cal-colors .color-swatch').forEach((b) =>
+                    b.addEventListener('click', () => {
+                        qsa('#cal-colors .color-swatch').forEach((x) => x.classList.remove('sel'));
+                        b.classList.add('sel');
+                    }),
+                );
+                document.getElementById('cal-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('cal-name').value.trim();
+                    if (!name) {
+                        toast('Nama kalender wajib diisi');
+                        return;
+                    }
+                    if (!STATE.db || !STATE.myId) {
+                        toast('Sign in diperlukan');
+                        return;
+                    }
+                    const color = (qsa('#cal-colors .color-swatch.sel')[0] || {}).dataset
+                        ? qsa('#cal-colors .color-swatch.sel')[0].dataset.color
+                        : BRAND_COLORS[0];
+                    const description = document.getElementById('cal-desc').value.trim();
+                    const btn = e.target.querySelector('button[type=submit]');
+                    btn.disabled = true;
+                    try {
+                        const ref = await STATE.db
+                            .collection('calendars')
+                            .add({ name, description, color, ownerId: STATE.myId, createdAt: Date.now() });
+                        navigate('calendar/' + ref.id);
+                    } catch (err) {
+                        toast('Gagal membuat kalender');
+                        btn.disabled = false;
+                    }
+                });
+            }
+            function renderCalendarPage(main, id) {
+                if (!id) {
+                    main.innerHTML = `<div class="empty">Kalender tidak ditemukan.</div>`;
+                    return;
+                }
+                main.innerHTML = `<div class="skeleton">Memuat kalender…</div>`;
+                if (!STATE.db) {
+                    main.innerHTML = `<div class="empty">Sign in diperlukan.</div>`;
+                    return;
+                }
+                let timedOut = false;
+                const timer = setTimeout(() => {
+                    timedOut = true;
+                    main.innerHTML = `<div class="empty">Belum bisa dimuat.</div>`;
+                }, 10000);
+                const unsub = STATE.db.doc('calendars/' + id).onSnapshot(
+                    (snap) => {
+                        clearTimeout(timer);
+                        if (timedOut) return;
+                        if (!snap.exists) {
+                            main.innerHTML = `<div class="empty">Kalender tidak ditemukan.</div>`;
+                            return;
+                        }
+                        renderCalendarBody(main, id, snap.data());
+                    },
+                    (err) => {
+                        clearTimeout(timer);
+                        main.innerHTML = `<div class="empty">Gagal memuat (${esc(err.code)}).</div>`;
+                    },
+                );
+                trackSub(unsub);
+            }
+            function renderCalendarBody(main, id, cal) {
+                const isOwner = STATE.myId && cal.ownerId === STATE.myId;
+                main.innerHTML = `
+    <div class="page-head"><div><a href="#calendars" style="font-size:.82rem;color:var(--ink-soft);text-decoration:none;">&larr; Kalender Langganan</a>
+      <h1 style="margin:10px 0 4px;">${esc(cal.name || '(tanpa nama)')}</h1><p>${esc(cal.description || '')}</p></div>
+    </div>
+    <div class="card" style="margin-bottom:18px;">
+      <div class="section-title" style="margin-top:0;">Ikuti kalender ini</div>
+      <div class="copy-row">
+        <input type="text" readonly id="cal-share-link" value="${esc(location.origin + location.pathname + '#calendar/' + id)}">
+        <button type="button" class="btn btn-line" id="cal-copy-link">Salin link</button>
+      </div>
+      <button type="button" class="btn btn-accent" id="cal-dl-ics" style="margin-top:10px;">Unduh semua event (.ics)</button>
+      <div class="inline-note">Mengunduh .ics menambahkan semua event saat ini ke kalender pribadimu. Karena halaman ini tidak punya server kalender langsung (webcal), update berikutnya perlu diunduh ulang — gunakan form di bawah untuk dapat notifikasi saat event baru ditambahkan.</div>
+      <div class="field" style="margin-top:16px;max-width:360px;">
+        <label>Dapat email saat event baru ditambahkan</label>
+        <div class="copy-row"><input type="email" id="sub-email" placeholder="email@contoh.com"><button type="button" class="btn btn-ghost" id="sub-btn">Subscribe</button></div>
+      </div>
+      ${isOwner ? `<p class="subscriber-count" id="sub-count"></p>` : ''}
+    </div>
+    ${isOwner ? `<div class="card" style="margin-bottom:18px;"><h3 style="margin-top:0;">Tambah Event ke Kalender</h3><form id="cal-add-event">${eventFormHtml('ca', { rsvpToggle: false })}<button type="submit" class="btn btn-accent">Tambahkan</button></form></div>` : ''}
+    <div class="section-title">Event dalam kalender ini</div>
+    <div id="cal-events" class="event-list"><div class="skeleton">Memuat event…</div></div>
+  `;
+                document.getElementById('cal-copy-link').addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(document.getElementById('cal-share-link').value);
+                        toast('Link disalin');
+                    } catch (e) {
+                        toast('Tidak bisa menyalin otomatis');
+                    }
+                });
+                document.getElementById('sub-btn').addEventListener('click', async () => {
+                    const email = document.getElementById('sub-email').value.trim();
+                    if (!email) {
+                        toast('Masukkan email');
+                        return;
+                    }
+                    if (!STATE.db) {
+                        toast('Sign in diperlukan');
+                        return;
+                    }
+                    try {
+                        await STATE.db
+                            .collection('subscriptions')
+                            .add({ calendarId: id, email, subscribedAt: Date.now() });
+                        toast('Terdaftar untuk notifikasi');
+                        document.getElementById('sub-email').value = '';
+                    } catch (err) {
+                        toast('Gagal subscribe');
+                    }
+                });
+                if (isOwner) {
+                    let subTimedOut = false;
+                    const subTimer = setTimeout(() => {
+                        subTimedOut = true;
+                    }, 10000);
+                    const subUnsub = STATE.db
+                        .collection('subscriptions')
+                        .where('calendarId', '==', id)
+                        .onSnapshot(
+                            (snap) => {
+                                clearTimeout(subTimer);
+                                if (subTimedOut) return;
+                                const el = document.getElementById('sub-count');
+                                if (el) el.textContent = snap.size + ' subscriber terdaftar untuk notifikasi email.';
+                            },
+                            () => {
+                                clearTimeout(subTimer);
+                            },
+                        );
+                    trackSub(subUnsub);
+                    wireEventForm('ca');
+                    document.getElementById('cal-add-event').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const data = readEventForm('ca');
+                        if (!data.title) {
+                            toast('Judul event wajib diisi');
+                            return;
+                        }
+                        const btn = e.target.querySelector('button[type=submit]');
+                        btn.disabled = true;
+                        try {
+                            await STATE.db
+                                .collection('calendarEvents')
+                                .add({ ...data, calendarId: id, ownerId: STATE.myId, createdAt: Date.now() });
+                            e.target.reset();
+                            toast('Event ditambahkan');
+                            btn.disabled = false;
+                        } catch (err) {
+                            toast('Gagal menambahkan');
+                            btn.disabled = false;
+                        }
+                    });
+                }
+                const evList = document.getElementById('cal-events');
+                let timedOut2 = false;
+                const timer2 = setTimeout(() => {
+                    timedOut2 = true;
+                    evList.innerHTML = `<div class="empty">Belum bisa dimuat.</div>`;
+                }, 10000);
+                const q = STATE.db
+                    .collection('calendarEvents')
+                    .where('calendarId', '==', id)
+                    .orderBy('createdAt', 'desc')
+                    .limit(200);
+                const unsub2 = q.onSnapshot(
+                    (snap) => {
+                        clearTimeout(timer2);
+                        if (timedOut2) return;
+                        if (snap.empty) {
+                            evList.innerHTML = `<div class="empty">Belum ada event di kalender ini.</div>`;
+                            return;
+                        }
+                        const evs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                        evList.innerHTML = evs
+                            .map(
+                                (ev) => `
+      <div class="event-row" style="cursor:default;">
+        <div class="event-date"><div class="d" style="font-size:.85rem;">${esc(ev.allDay ? ev.startDate : ev.startDate)}</div></div>
+        <div class="meta"><div class="t">${esc(ev.title)}</div><div class="s">${esc(rruleHuman(ev.rrule))}</div></div>
+        ${isOwner ? `<button class="btn btn-line" data-del="${esc(ev.id)}">Hapus</button>` : ''}
+      </div>`,
+                            )
+                            .join('');
+                        document.getElementById('cal-dl-ics').onclick = async () => {
+                            const ics = buildICS(evs, cal.name);
+                            if (STATE.downloads) {
+                                try {
+                                    await STATE.downloads.save({
+                                        filename:
+                                            (cal.name || 'kalender')
+                                                .replace(/[^a-z0-9\- ]/gi, '')
+                                                .trim()
+                                                .slice(0, 60) + '.ics',
+                                        data: ics,
+                                    });
+                                    toast('File .ics disimpan');
+                                } catch (err) {
+                                    toast('Download dibatalkan atau gagal');
+                                }
+                            } else toast('Download tidak tersedia di tampilan ini');
+                        };
+                        qsa('[data-del]', evList).forEach((b) =>
+                            b.addEventListener('click', async () => {
+                                if (!confirm('Hapus event ini dari kalender?')) return;
+                                try {
+                                    await STATE.db.doc('calendarEvents/' + b.dataset.del).delete();
+                                } catch (e) {
+                                    toast('Gagal menghapus');
+                                }
+                            }),
+                        );
+                    },
+                    (err) => {
+                        clearTimeout(timer2);
+                        evList.innerHTML = `<div class="empty">Gagal memuat (${esc(err.code)}).</div>`;
+                    },
+                );
+                trackSub(unsub2);
+            }
+
+            /* ---------- init ---------- */
+            async function init() {
+                renderShell();
+                window.addEventListener('hashchange', renderShell);
+                try {
+                    const [db, user, downloads] = await Promise.all([
+                        window.claude ? claude.use('db') : Promise.resolve(null),
+                        window.claude ? claude.use('user') : Promise.resolve(null),
+                        window.claude ? claude.use('downloads') : Promise.resolve(null),
+                    ]);
+                    STATE.db = db;
+                    STATE.user = user;
+                    STATE.downloads = downloads;
+                    if (user) {
+                        STATE.myId = await user.id();
+                    }
+                } catch (e) {
+                    /* run without capabilities */
+                }
+                renderShell();
+            }
+            init();
+        </script>
+    </body>
+</html>

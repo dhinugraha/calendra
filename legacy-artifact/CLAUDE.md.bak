@@ -1,0 +1,86 @@
+# Calendra
+
+Add-to-calendar / RSVP / subscription-calendar tool, dibangun sebagai **Claude artifact** (bukan web app biasa — lihat "Platform & constraints" di bawah).
+
+## Status
+
+- `index.html` — app lengkap, sudah ditulis dan **belum pernah dipublish** ke claude.ai sebagai artifact.
+- **Belum dipanggil**: `declare_capabilities` (perlu dipanggil setelah publish pertama, untuk mengaktifkan `db`, `user`, `downloads`).
+- Belum ada pengecekan render nyata di browser/artifact viewer — perlu publish dulu baru bisa dites.
+
+## Kenapa ini bukan sekadar landing page
+
+Permintaan awal diarahkan user untuk benar-benar fungsional, bukan cuma tampilan. Nama produk dipilih jadi **Calendra**, dengan semua copy/konten ditulis sendiri — tidak mereplikasi branding atau testimoni milik pihak lain, supaya tidak terkesan impersonasi situs/brand lain (artifact bisa saja dibagikan ke orang lain nantinya).
+
+## Fitur yang diimplementasikan (4 fitur sesuai pilihan user)
+
+1. **Add-to-Calendar link generator + download .ics** — generate link ke Google Calendar, Outlook.com, Office 365, Yahoo Calendar, plus file `.ics` yang bisa didownload (pakai capability `downloads`). 100% jalan di client, tidak butuh server.
+2. **RSVP form & pengumpulan respons** — form publik di halaman event (nama, email, status hadir/mungkin/tidak, jumlah tamu, catatan). Disimpan ke `db`; organizer (pemilik event) lihat tally + daftar respons real-time.
+3. **Subscription calendar** — organizer buat "kalender" berisi banyak event, dapat link publik untuk dibagikan. Pengunjung bisa download `.ics` gabungan semua event, atau daftar email untuk notifikasi event baru (lihat keterbatasan di bawah).
+4. **Recurring event rules (RRULE)** — builder UI untuk Daily/Weekly/Monthly/Yearly + interval + hari dalam minggu + tanggal akhir (never/after N/on date). Dipakai di link Google Calendar & file `.ics` (RRULE penuh didukung). Outlook/Yahoo web link tidak mendukung recurrence lewat URL — hanya event pertama yang muncul, ada catatan di UI soal ini.
+
+## Platform & constraints (penting buat sesi baru)
+
+Ini **artifact Claude** (claude.ai), bukan app dengan backend sendiri. Implikasinya:
+
+- Tidak ada server sendiri → tidak bisa serve endpoint `webcal://` live untuk "true" calendar subscription. "Subscribe" di sini = download `.ics` snapshot + opsional daftar email untuk notifikasi (bukan auto-sync kalender asli).
+- Data disimpan lewat capability **`db`** (dokumen JSON per-artifact, realtime, lihat `describe_capabilities(capability:"db", types:true)` dari MCP server `claude-artifacts` untuk API lengkap). Bukan database eksternal, bukan Firebase — API-nya *terinspirasi* Firestore tapi ini layanan milik platform artifact.
+- Auth/identitas pakai capability **`user`** (`user.id()` → id buram per-viewer, dipakai sebagai `ownerId`).
+- Download file pakai capability **`downloads`** (`downloads.save({filename, data})`), tidak bisa pakai `<a download>` biasa (sandbox artifact memblokirnya).
+- Tidak ada `fetch`/`XMLHttpRequest` ke host lain — semua link kalender eksternal dibuka lewat `<a href target="_blank">` biasa, bukan `window.open()`.
+- CSS/font hanya boleh load dari daftar host yang diizinkan (Google Fonts, cdnjs, jsdelivr, unpkg) — sudah dipenuhi (`fonts.googleapis.com`).
+
+### Yang harus dilakukan sebelum app ini jalan
+
+1. Publish `index.html` sebagai artifact baru (lewat MCP server `claude-artifacts`, tool `publish_version` atau `publish_files`).
+2. Panggil `declare_capabilities` pada artifact itu dengan:
+   ```json
+   {
+     "db": {
+       "rules": [
+         { "path": "events", "read": "view", "write": "interact" },
+         { "path": "rsvps", "read": "view", "write": "view" },
+         { "path": "calendars", "read": "view", "write": "interact" },
+         { "path": "calendarEvents", "read": "view", "write": "interact" },
+         { "path": "subscriptions", "read": "admin", "write": "view" }
+       ]
+     },
+     "user": {},
+     "downloads": true
+   }
+   ```
+   (Urutan: publish dulu untuk artifact baru, baru declare — sesuai aturan `claude-artifacts` guide: "New page: publish it, then declare.")
+3. Setelah itu baru `db`/`user`/`downloads` aktif di `window.claude.use(...)` dan app berfungsi penuh.
+
+## Data model (koleksi `db`, top-level, flat — bukan nested per-id karena rule path harus statis)
+
+| Collection | Field penting | Ditulis oleh | Dibaca oleh |
+|---|---|---|---|
+| `events` | `title, description, location, allDay, startDate/startTime, endDate/endTime, timezone, color, collectRsvp, rrule, ownerId, createdAt` | pemilik (interact+) | semua viewer (view) |
+| `rsvps` | `eventId, name, email, status(yes/maybe/no), guests, note, submittedAt` | siapa saja yang bisa view (public RSVP) | siapa saja (view) — tally/admin view difilter di UI by `eventId` |
+| `calendars` | `name, description, color, ownerId, createdAt` | pemilik (interact+) | semua viewer |
+| `calendarEvents` | sama seperti `events` + `calendarId` | pemilik kalender saja | semua viewer |
+| `subscriptions` | `calendarId, email, subscribedAt` | siapa saja (public subscribe) | hanya admin/owner (`read:"admin"`) — supaya email subscriber tidak terbuka ke publik |
+
+Alasan struktur flat: aturan `db` rules dideklarasikan statis saat publish (maks 64 rule, tidak ada wildcard id dinamis selain `{self}`), jadi RSVP/sub-event tidak bisa dinested di bawah `events/{id}/...` secara per-dokumen — semua pakai field referensi (`eventId`, `calendarId`) dan di-query dengan `.where()`.
+
+## Routing (hash-based, single file)
+
+- `#dashboard` (default) — daftar event milik user
+- `#create` — form buat event baru
+- `#event/{id}` — halaman publik event: add-to-calendar + RSVP
+- `#calendars` — daftar kalender langganan milik user
+- `#new-calendar` — form buat kalender baru
+- `#calendar/{id}` — halaman publik kalender: daftar event + download `.ics` gabungan + form subscribe
+
+## Desain
+
+Token warna & font didefinisikan di `:root` pada `<style>` (lihat bagian atas `index.html`): ink navy gelap + accent lime elektrik (`#9FE436` / dark mode `#C6FF5E`), font display `Unbounded`, font body `Work Sans`. Mendukung light/dark otomatis via `prefers-color-scheme` + override manual `[data-theme]`.
+
+## Keterbatasan yang diketahui (jujur ke user, jangan dipoles)
+
+- Bukan integrasi kalender live (no webcal/CalDAV) — hanya snapshot `.ics` + notifikasi email manual.
+- Outlook & Yahoo web link tidak membawa aturan recurring.
+- QR code, analytics, white-label branding penuh, Zapier/API — **tidak diimplementasikan** (di luar 4 fitur yang diminta user).
+- Builder recurrence belum punya opsi "hari ke-N dalam bulan" (misal "Selasa kedua"), hanya `BYMONTHDAY` tanggal tetap.
+- Field `id` pada event yang dipakai di `buildICS` untuk UID hanya terisi saat dibaca dari Firestore-like snapshot (`ev.id`); event baru yang belum tersimpan pakai `uid()` random — cek ini tetap konsisten kalau ada refactor ke optimistic UI.
