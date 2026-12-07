@@ -80,6 +80,65 @@ Built as a [Laravel for Rust](https://laravel.com/rust) application: Axum + Toki
 
 While `APP_ENV=local`, visiting `/dev/login` signs you in as a seeded test user without needing a working OIDC provider — handy for local development and end-to-end testing. It's guarded to never respond outside local environments; make sure it stays that way (or is removed) before deploying anywhere public.
 
+## Deployment
+
+### Building for production
+
+```sh
+cargo build --release
+npm run build
+```
+
+This compiles a single release binary at `target/release/calendra-rust` (migrations are compiled into it — no `database/migrations` folder needed on the server) and writes the frontend assets to `public/build/`.
+
+### What has to sit next to the binary
+
+The binary itself is self-contained, but it still reads a few directories *relative to where it's started*. Copy these onto the server, next to (in the same parent folder as) the binary:
+
+```
+calendra-rust          ← the release binary (target/release/calendra-rust)
+public/                ← must contain build/, written by `npm run build`
+resources/views/       ← app.html, the root HTML template Inertia renders into
+storage/                ← logs, framework runtime files — must be writable
+.env                   ← or equivalent host-provided environment variables
+```
+
+You do **not** need to ship: `src/`, `database/migrations/` (compiled into the binary), `tests/`, `node_modules/`, `.agents/`, `target/debug/`, or anything under `resources/js`/`resources/css` (already bundled into `public/build/` by `npm run build`).
+
+Start the binary from that directory (the one containing `public/`, `resources/`, `storage/`) — or set `APP_BASE_PATH` if your process manager starts it from somewhere else.
+
+> A server's local `storage/` is disposable — many hosts wipe it on every deploy. Nothing in this app relies on persisted local storage today (no file uploads), so that's fine as-is.
+
+### Environment
+
+At minimum, set in production:
+
+```ini
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:...        # generate with: ./calendra-rust key:generate --show
+APP_URL=https://your-domain.example
+DATABASE_URL=postgres://user:pass@db-host/calendra
+SERVER_HOST=0.0.0.0        # if the server must accept connections from outside the container
+SERVER_PORT=8010
+OIDC_CLIENT_ID=...
+OIDC_CLIENT_SECRET=...
+OIDC_AUTHORIZE_URL=...
+OIDC_TOKEN_URL=...
+OIDC_USERINFO_URL=...
+```
+
+Make sure `/dev/login` is unreachable in this environment — it already refuses to respond unless `APP_ENV=local`, so just confirm `APP_ENV` is actually `production`.
+
+### Running it
+
+```sh
+./calendra-rust migrate --force   # run once per deploy, before serving traffic
+./calendra-rust                   # starts the server
+```
+
+Run the binary under a process manager (systemd, your container platform, ...) so it restarts automatically, and run a queue worker (`./calendra-rust queue:work`) alongside it. To ship a new version, replace the binary (and `public/build/` if the frontend changed) and restart both processes.
+
 ## Testing
 
 ```sh
