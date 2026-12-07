@@ -19,7 +19,7 @@ export function AddToCalendar({ event, icsHref }: { event: LinkEvent; icsHref: s
                 rel="noreferrer"
                 className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium hover:bg-surface-2"
             >
-                Google Calendar
+                Google
             </a>
             <a
                 href={outlookLink(event, 'live')}
@@ -43,13 +43,13 @@ export function AddToCalendar({ event, icsHref }: { event: LinkEvent; icsHref: s
                 rel="noreferrer"
                 className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium hover:bg-surface-2"
             >
-                Yahoo Calendar
+                Yahoo
             </a>
             <a
                 href={appleCalendarLink(`${window.location.origin}${icsHref}`)}
                 className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium hover:bg-surface-2"
             >
-                Apple Calendar
+                Apple
             </a>
             <a
                 href={icsHref}
