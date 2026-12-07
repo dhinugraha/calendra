@@ -7,6 +7,7 @@ interface CaptchaApi {
         container: HTMLElement,
         options: {
             sitekey: string;
+            theme: 'light' | 'dark';
             callback: (token: string) => void;
             'expired-callback': () => void;
             'error-callback': () => void;
@@ -64,8 +65,11 @@ export function Captcha({ config, onToken }: { config: CaptchaConfig; onToken: (
             const render = () => {
                 if (cancelled || !containerRef.current) return;
 
+                const isDark = document.documentElement.classList.contains('dark');
+
                 api.render(containerRef.current, {
                     sitekey: siteKey,
+                    theme: isDark ? 'dark' : 'light',
                     callback: (token) => onToken(token),
                     'expired-callback': () => onToken(null),
                     'error-callback': () => onToken(null),
@@ -89,5 +93,5 @@ export function Captcha({ config, onToken }: { config: CaptchaConfig; onToken: (
 
     if (config.driver === 'off') return null;
 
-    return <div ref={containerRef} className="my-1" />;
+    return <div ref={containerRef} />;
 }

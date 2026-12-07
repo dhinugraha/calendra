@@ -85,8 +85,14 @@ export function RsvpForm({ eventId }: { eventId: string }) {
                 />
             </div>
 
-            <Captcha config={captcha} onToken={(token) => form.setData('captcha_token', token)} />
-            {form.errors.captcha_token && <p className="text-xs text-danger">{form.errors.captcha_token}</p>}
+            {captcha.driver !== 'off' && (
+                <div>
+                    <Captcha config={captcha} onToken={(token) => form.setData('captcha_token', token)} />
+                    {form.errors.captcha_token && (
+                        <p className="mt-1 text-xs text-danger">{form.errors.captcha_token}</p>
+                    )}
+                </div>
+            )}
 
             <button
                 type="submit"
