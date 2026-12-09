@@ -87,6 +87,7 @@ export default function Show({ event }: { event: Event }) {
                                                 {rsvp.guests > 0 ? ` · +${rsvp.guests}` : ''}
                                             </span>
                                         </div>
+                                        {rsvp.email && <p className="mt-1 text-ink-soft">{rsvp.email}</p>}
                                         {rsvp.note && <p className="mt-1 text-ink-soft">{rsvp.note}</p>}
                                     </li>
                                 ))}
