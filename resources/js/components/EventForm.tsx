@@ -34,7 +34,7 @@ export function EventForm({ event, action, method }: { event?: Event; action: st
         description: event?.description ?? '',
         location: event?.location ?? '',
         all_day: event?.all_day ?? false,
-        start_at: toLocalInput(event?.start_at ?? null),
+        start_at: event ? toLocalInput(event.start_at) : toLocalInput(new Date().toISOString()),
         end_at: toLocalInput(event?.end_at ?? null),
         timezone: event?.timezone ?? defaultTimezone,
         color: event?.color ?? COLORS[0],

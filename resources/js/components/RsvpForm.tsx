@@ -11,14 +11,19 @@ export function RsvpForm({ eventId }: { eventId: string }) {
         name: '',
         email: '',
         status: 'yes' as 'yes' | 'maybe' | 'no',
-        guests: 0,
+        guests: 1,
         note: '',
         captcha_token: null as string | null,
     });
 
     function submit(e: FormEvent) {
         e.preventDefault();
-        form.post(`/events/${eventId}/rsvps`, { onSuccess: () => form.reset() });
+        form.post(`/events/${eventId}/rsvps`, {
+            onSuccess: () => {
+                form.reset();
+                alert('RSVP sent — thanks for responding!');
+            },
+        });
     }
 
     return (

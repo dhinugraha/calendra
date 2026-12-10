@@ -38,8 +38,11 @@ function loadScript(src: string): Promise<void> {
 
         const script = document.createElement('script');
         script.src = src;
-        script.async = true;
-        script.defer = true;
+        // A script element created via createElement defaults to `async = true` even when the
+        // attribute is never set explicitly (the HTML spec's "force-async" flag) — Turnstile's
+        // api.js throws if it detects that, since it breaks the internal readiness tracking
+        // `turnstile.ready()` depends on. Setting it to `false` here is required, not redundant.
+        script.async = false;
         script.onload = () => resolve();
         document.head.appendChild(script);
     });
